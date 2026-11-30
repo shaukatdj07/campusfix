@@ -1,0 +1,54 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function userDoc() {
+      return firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data;
+    }
+
+    // Complaint photos: complaint_images/{studentId}/{ticketId}/{n}.{ext}
+    match /complaint_images/{studentId}/{ticketId}/{fileName} {
+      allow create: if signedIn()
+        && request.auth.uid == studentId
+        && request.resource.size < 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*');
+
+      allow read: if signedIn() && (
+        request.auth.uid == studentId
+        || userDoc().role == 'admin'
+        || (userDoc().role == 'staff'
+            && firestore.get(/databases/(default)/documents/complaints/$(ticketId)).data.assignedDepartmentId == userDoc().departmentId)
+      );
+
+      // Used to clean up after a failed submission.
+      allow delete: if signedIn() && request.auth.uid == studentId;
+    }
+
+    // Resolution photos: resolution_images/{ticketId}/{n}.{ext}
+    // Staff of the assigned department upload. The owner, admin and that
+    // department's staff can read.
+    match /resolution_images/{ticketId}/{fileName} {
+      allow create: if signedIn()
+        && userDoc().role == 'staff'
+        && firestore.get(/databases/(default)/documents/complaints/$(ticketId)).data.assignedDepartmentId == userDoc().departmentId
+        && request.resource.size < 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*');
+
+      allow read: if signedIn() && (
+        firestore.get(/databases/(default)/documents/complaints/$(ticketId)).data.studentId == request.auth.uid
+        || userDoc().role == 'admin'
+        || (userDoc().role == 'staff'
+            && firestore.get(/databases/(default)/documents/complaints/$(ticketId)).data.assignedDepartmentId == userDoc().departmentId)
+      );
+
+      // Used to clean up after a failed update.
+      allow delete: if signedIn()
+        && userDoc().role == 'staff'
+        && firestore.get(/databases/(default)/documents/complaints/$(ticketId)).data.assignedDepartmentId == userDoc().departmentId;
+    }
+  }
+}
