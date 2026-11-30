@@ -102,3 +102,5 @@ firebase-export-*/
 
 firebase.json
 firestore.rules
+functions/
+rules-tests/
