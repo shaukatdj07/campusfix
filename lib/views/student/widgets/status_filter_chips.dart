@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
-import '../../../core/theme/app_theme.dart';
 import '../../../models/complaint_status.dart';
 
-/// Horizontally scrolling status filter. "All" clears the filter.
 class StatusFilterChips extends StatelessWidget {
   const StatusFilterChips({
     super.key,
@@ -15,7 +13,6 @@ class StatusFilterChips extends StatelessWidget {
     this.statuses = ComplaintStatus.values,
   });
 
-  /// Statuses shown as chips. Staff only need a few of them.
   final List<ComplaintStatus> statuses;
   final int total;
   final Map<ComplaintStatus, int> counts;
@@ -46,7 +43,28 @@ class StatusFilterChips extends StatelessWidget {
 
   Widget _chip(String label, int count, bool isSelected, VoidCallback onTap) {
     return ChoiceChip(
-      label: Text('$label $count'),
+      label: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(label),
+          const SizedBox(width: 8),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 1),
+            decoration: BoxDecoration(
+              color: isSelected ? const Color(0x33FFFFFF) : AppColors.secondary,
+              borderRadius: BorderRadius.circular(999),
+            ),
+            child: Text(
+              '$count',
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+                color: isSelected ? Colors.white : AppColors.navyLight,
+              ),
+            ),
+          ),
+        ],
+      ),
       selected: isSelected,
       onSelected: (_) => onTap(),
       showCheckmark: false,
@@ -55,14 +73,16 @@ class StatusFilterChips extends StatelessWidget {
       shadowColor: Colors.transparent,
       surfaceTintColor: Colors.transparent,
       backgroundColor: AppColors.surface,
-      selectedColor: AppColors.secondary,
-      side: BorderSide(
-        color: isSelected ? AppColors.accent : AppColors.border,
+      selectedColor: AppColors.navy,
+      shape: StadiumBorder(
+        side: BorderSide(
+          color: isSelected ? AppColors.navy : AppColors.border,
+        ),
       ),
-      shape: const RoundedRectangleBorder(borderRadius: AppTheme.borderRadius),
       labelStyle: TextStyle(
-        color: AppColors.textPrimary,
-        fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+        fontSize: 14,
+        fontWeight: FontWeight.w600,
+        color: isSelected ? Colors.white : AppColors.textPrimary,
       ),
     );
   }

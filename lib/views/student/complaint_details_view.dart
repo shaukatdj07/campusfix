@@ -1,15 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../core/theme/app_theme.dart';
+import '../../core/theme/app_colors.dart';
 import '../../core/utils/date_formatter.dart';
+import '../../core/utils/duration_formatter.dart';
 import '../../core/utils/responsive.dart';
 import '../../core/widgets/empty_state.dart';
-import '../../core/widgets/error_state.dart';
-import '../../core/widgets/loading_indicator.dart';
+import '../../core/widgets/fade_slide_in.dart';
+import '../../core/widgets/priority_indicator.dart';
+import '../../core/widgets/section_header.dart';
+import '../../core/widgets/skeleton.dart';
 import '../../core/widgets/status_badge.dart';
 import '../../data/repositories/complaint_repository.dart';
 import '../../models/complaint.dart';
+import '../../models/complaint_workflow.dart';
+import '../../models/sla_policy.dart';
 import '../../viewmodels/complaint_details_viewmodel.dart';
 import '../../viewmodels/reference_data_viewmodel.dart';
 import 'image_viewer_view.dart';
@@ -20,9 +25,7 @@ typedef ComplaintActionsBuilder = Widget Function(
   Complaint complaint,
 );
 
-/// Complaint details and timeline. Students use the defaults. The admin
-/// review screen turns on [showPriority] and adds its actions through
-/// [actionsBuilder].
+
 class ComplaintDetailsView extends StatelessWidget {
   const ComplaintDetailsView({
     super.key,
@@ -79,11 +82,13 @@ class _DetailsScaffoldState extends State<_DetailsScaffold> {
     final vm = context.watch<ComplaintDetailsViewModel>();
 
     final Widget body = switch (vm.status) {
-      DetailsStatus.loading =>
-        const LoadingIndicator(message: 'Loading complaint'),
-      DetailsStatus.error => ErrorState(
-          message: vm.errorMessage ?? 'Something went wrong.',
-          onRetry: vm.start,
+      DetailsStatus.loading => const _DetailsSkeleton(),
+      DetailsStatus.error => EmptyState(
+          icon: Icons.cloud_off_outlined,
+          title: 'Something went wrong',
+          message: vm.errorMessage ?? 'Please try again.',
+          actionLabel: 'Try again',
+          onAction: vm.start,
         ),
       DetailsStatus.notFound => const EmptyState(
           icon: Icons.search_off_outlined,
@@ -100,6 +105,29 @@ class _DetailsScaffoldState extends State<_DetailsScaffold> {
     return Scaffold(
       appBar: AppBar(title: const Text('Complaint details')),
       body: SafeArea(child: body),
+    );
+  }
+}
+
+class _DetailsSkeleton extends StatelessWidget {
+  const _DetailsSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return const SingleChildScrollView(
+      padding: EdgeInsets.symmetric(vertical: 16),
+      child: ResponsiveCenter(
+        maxWidth: 720,
+        child: Column(
+          children: [
+            SkeletonCard(),
+            SizedBox(height: 16),
+            SkeletonCard(),
+            SizedBox(height: 16),
+            SkeletonCard(),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -127,25 +155,30 @@ class _DetailsBody extends StatelessWidget {
       if (c.roomNumber.isNotEmpty) 'Room ${c.roomNumber}',
     ].join(', ');
 
-    final rows = <_DetailRowData>[
-      _DetailRowData('Category', categoryName),
-      if (showPriority) _DetailRowData('Priority', c.priority.label),
-      if (location.isNotEmpty) _DetailRowData('Location', location),
+    final rows = <_InfoRowData>[
+      _InfoRowData(Icons.category_outlined, 'Category', categoryName),
+      if (location.isNotEmpty)
+        _InfoRowData(Icons.place_outlined, 'Location', location),
       if (c.latitude != null && c.longitude != null)
-        _DetailRowData(
+        _InfoRowData(
+          Icons.my_location_outlined,
           'Pinned on map',
           '${c.latitude!.toStringAsFixed(5)}, ${c.longitude!.toStringAsFixed(5)}',
         ),
-      _DetailRowData('Submitted', DateFormatter.dateTime(c.createdAt)),
+      _InfoRowData(Icons.calendar_today_outlined, 'Submitted',
+          DateFormatter.dateTime(c.createdAt)),
+      if (c.assignedDepartmentId != null)
+        _InfoRowData(Icons.engineering_outlined, 'Assigned to',
+            ref.departmentName(c.assignedDepartmentId!)),
       if (c.parentComplaintId != null)
-        _DetailRowData('Combined with',
+        _InfoRowData(Icons.link_rounded, 'Combined with',
             'Ticket ${c.parentComplaintId}. Progress follows the main ticket.'),
       if (c.linkedComplaintIds.isNotEmpty)
-        _DetailRowData('Combined reports',
-            '${c.linkedComplaintIds.length} duplicate ${c.linkedComplaintIds.length == 1 ? 'report follows' : 'reports follow'} this ticket.'),
-      if (c.assignedDepartmentId != null)
-        _DetailRowData(
-            'Assigned to', ref.departmentName(c.assignedDepartmentId!)),
+        _InfoRowData(
+          Icons.layers_outlined,
+          'Combined reports',
+          '${c.linkedComplaintIds.length} duplicate ${c.linkedComplaintIds.length == 1 ? 'report follows' : 'reports follow'} this ticket.',
+        ),
     ];
 
     return SingleChildScrollView(
@@ -155,58 +188,107 @@ class _DetailsBody extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Row(
-              children: [
-                Expanded(
-                  child: SelectableText(c.id, style: theme.textTheme.bodyMedium),
-                ),
-                const SizedBox(width: 12),
-                StatusBadge(status: c.status),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Text(c.title, style: theme.textTheme.titleLarge),
-            const SizedBox(height: 16),
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    for (var i = 0; i < rows.length; i++) ...[
-                      _DetailRow(data: rows[i]),
-                      if (i != rows.length - 1) const SizedBox(height: 12),
+            FadeSlideIn(
+              child: Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Expanded(
+                            child: SelectableText(
+                              c.id,
+                              style: theme.textTheme.labelMedium
+                                  ?.copyWith(letterSpacing: 0.4),
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          StatusBadge(status: c.status),
+                        ],
+                      ),
+                      const SizedBox(height: 10),
+                      Text(c.title, style: theme.textTheme.titleLarge),
+                      if (showPriority) ...[
+                        const SizedBox(height: 12),
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: PriorityIndicator(priority: c.priority),
+                        ),
+                      ],
                     ],
-                  ],
+                  ),
                 ),
               ),
             ),
             if (actionsBuilder != null) ...[
-              const SizedBox(height: 24),
+              const SizedBox(height: 16),
               actionsBuilder!(context, c),
             ],
+            const SizedBox(height: 16),
+            FadeSlideIn(
+              delay: const Duration(milliseconds: 60),
+              child: Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    children: [
+                      for (var i = 0; i < rows.length; i++) ...[
+                        _InfoRow(data: rows[i]),
+                        if (i != rows.length - 1)
+                          const Padding(
+                            padding: EdgeInsets.symmetric(vertical: 12),
+                            child: Divider(),
+                          ),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+            ),
             if (c.description.trim().isNotEmpty) ...[
-              const SizedBox(height: 24),
-              Text('Description', style: theme.textTheme.titleMedium),
-              const SizedBox(height: 8),
-              Text(c.description, style: theme.textTheme.bodyLarge),
+              const SizedBox(height: 16),
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Description', style: theme.textTheme.titleMedium),
+                      const SizedBox(height: 8),
+                      Text(c.description, style: theme.textTheme.bodyLarge),
+                    ],
+                  ),
+                ),
+              ),
             ],
             if (c.imageUrls.isNotEmpty) ...[
               const SizedBox(height: 24),
-              Text('Photos', style: theme.textTheme.titleMedium),
+              const SectionHeader(title: 'Photos'),
               const SizedBox(height: 12),
               _PhotoStrip(urls: c.imageUrls),
             ],
             if (c.resolutionImageUrls.isNotEmpty) ...[
               const SizedBox(height: 24),
-              Text('Resolution photos', style: theme.textTheme.titleMedium),
+              const SectionHeader(title: 'Resolution photos'),
               const SizedBox(height: 12),
               _PhotoStrip(urls: c.resolutionImageUrls),
             ],
             const SizedBox(height: 24),
-            Text('Progress', style: theme.textTheme.titleMedium),
+            const SectionHeader(title: 'Track your complaint'),
             const SizedBox(height: 12),
-            _TimelineSection(vm: vm),
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: _TimelineSection(vm: vm),
+              ),
+            ),
+            if (!ComplaintWorkflow.isFinal(c.status)) ...[
+              const SizedBox(height: 16),
+              _EstimateBox(complaint: c),
+            ],
+            const SizedBox(height: 16),
           ],
         ),
       ),
@@ -214,27 +296,90 @@ class _DetailsBody extends StatelessWidget {
   }
 }
 
-class _DetailRowData {
-  const _DetailRowData(this.label, this.value);
+class _InfoRowData {
+  const _InfoRowData(this.icon, this.label, this.value);
+  final IconData icon;
   final String label;
   final String value;
 }
 
-class _DetailRow extends StatelessWidget {
-  const _DetailRow({required this.data});
+class _InfoRow extends StatelessWidget {
+  const _InfoRow({required this.data});
 
-  final _DetailRowData data;
+  final _InfoRowData data;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Column(
+    return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(data.label, style: theme.textTheme.bodyMedium),
-        const SizedBox(height: 2),
-        Text(data.value, style: theme.textTheme.bodyLarge),
+        Container(
+          width: 36,
+          height: 36,
+          decoration: BoxDecoration(
+            color: AppColors.secondary,
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Icon(data.icon, size: 18, color: AppColors.accent),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(data.label, style: theme.textTheme.bodySmall),
+              const SizedBox(height: 2),
+              Text(data.value, style: theme.textTheme.bodyLarge),
+            ],
+          ),
+        ),
       ],
+    );
+  }
+}
+
+class _EstimateBox extends StatelessWidget {
+  const _EstimateBox({required this.complaint});
+
+  final Complaint complaint;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final due = complaint.createdAt
+        .add(Duration(hours: SlaPolicy.targetFor(complaint.priority)));
+    final now = DateTime.now();
+    final late = now.isAfter(due);
+
+    final text = late
+        ? 'Past the target by ${DurationFormatter.duration(now.difference(due))}'
+        : 'Within ${DurationFormatter.duration(due.difference(now))}';
+
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: late ? AppColors.errorSoft : AppColors.secondary,
+        borderRadius: BorderRadius.circular(18),
+      ),
+      child: Row(
+        children: [
+          Icon(Icons.schedule_rounded,
+              size: 30, color: late ? AppColors.error : AppColors.accent),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Estimated resolution',
+                    style: theme.textTheme.bodySmall),
+                const SizedBox(height: 2),
+                Text(text, style: theme.textTheme.titleMedium),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -246,7 +391,7 @@ class _PhotoStrip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const size = 96.0;
+    const size = 104.0;
 
     return SizedBox(
       height: size,
@@ -255,37 +400,29 @@ class _PhotoStrip extends StatelessWidget {
         itemCount: urls.length,
         separatorBuilder: (_, __) => const SizedBox(width: 12),
         itemBuilder: (context, i) => InkWell(
-          borderRadius: AppTheme.borderRadius,
+          borderRadius: BorderRadius.circular(16),
           onTap: () => Navigator.of(context).push(
             MaterialPageRoute(
               builder: (_) => ImageViewerView(urls: urls, initialIndex: i),
             ),
           ),
           child: ClipRRect(
-            borderRadius: AppTheme.borderRadius,
+            borderRadius: BorderRadius.circular(16),
             child: Image.network(
               urls[i],
               width: size,
               height: size,
               fit: BoxFit.cover,
-              cacheWidth: 288,
+              cacheWidth: 312,
               loadingBuilder: (context, child, progress) => progress == null
                   ? child
-                  : const SizedBox(
-                      width: size,
-                      height: size,
-                      child: Center(
-                        child: SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        ),
-                      ),
-                    ),
-              errorBuilder: (context, error, stack) => const SizedBox(
+                  : const SkeletonBox(width: size, height: size, radius: 16),
+              errorBuilder: (context, error, stack) => Container(
                 width: size,
                 height: size,
-                child: Icon(Icons.broken_image_outlined),
+                color: AppColors.secondary,
+                child: const Icon(Icons.broken_image_outlined,
+                    color: AppColors.textSecondary),
               ),
             ),
           ),
@@ -308,14 +445,24 @@ class _TimelineSection extends StatelessWidget {
       return Text(vm.historyError!, style: theme.textTheme.bodyMedium);
     }
     if (!vm.historyLoaded) {
-      return const Padding(
-        padding: EdgeInsets.symmetric(vertical: 8),
-        child: Center(child: CircularProgressIndicator()),
+      return const Column(
+        children: [
+          SkeletonBox(width: double.infinity, height: 18),
+          SizedBox(height: 14),
+          SkeletonBox(width: double.infinity, height: 18),
+          SizedBox(height: 14),
+          SkeletonBox(width: 200, height: 18),
+        ],
       );
     }
     if (vm.history.isEmpty) {
       return Text('No updates yet.', style: theme.textTheme.bodyMedium);
     }
-    return StatusTimeline(entries: vm.history);
+    return AnimatedSize(
+      duration: const Duration(milliseconds: 250),
+      curve: Curves.easeOut,
+      alignment: Alignment.topCenter,
+      child: StatusTimeline(entries: vm.history),
+    );
   }
 }
