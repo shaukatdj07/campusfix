@@ -8,12 +8,12 @@ import '../../core/widgets/app_dialog.dart';
 import '../../core/widgets/app_dropdown_field.dart';
 import '../../core/widgets/app_text_field.dart';
 import '../../core/widgets/error_banner.dart';
+import '../../core/widgets/form_section.dart';
 import '../../models/complaint_category.dart';
 import '../../viewmodels/category_management_viewmodel.dart';
 import '../../viewmodels/reference_data_viewmodel.dart';
 
-/// Add a category, or edit [category]. Categories are deactivated, never
-/// deleted, because existing complaints refer to them.
+
 class CategoryFormView extends StatefulWidget {
   const CategoryFormView({super.key, this.category});
 
@@ -61,7 +61,6 @@ class _CategoryFormViewState extends State<CategoryFormView> {
       setState(() => _error = error);
       return;
     }
-    // Student pickers read this list, so refresh it.
     ref.load();
     messenger
       ..hideCurrentSnackBar()
@@ -126,41 +125,55 @@ class _CategoryFormViewState extends State<CategoryFormView> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  if (_error != null) ...[
-                    ErrorBanner(message: _error!),
-                    const SizedBox(height: 16),
-                  ],
-                  AppTextField(
-                    label: 'Category name',
-                    controller: _name,
-                    textInputAction: TextInputAction.done,
-                    validator: Validators.categoryName,
-                    enabled: !busy,
+                  AnimatedSize(
+                    duration: const Duration(milliseconds: 220),
+                    curve: Curves.easeOut,
+                    alignment: Alignment.topCenter,
+                    child: _error == null
+                        ? const SizedBox(width: double.infinity)
+                        : Padding(
+                            padding: const EdgeInsets.only(bottom: 16),
+                            child: ErrorBanner(message: _error!),
+                          ),
                   ),
-                  const SizedBox(height: 16),
-                  AppDropdownField<String>(
-                    label: 'Default department',
-                    value: departmentValue,
-                    enabled: !busy,
-                    items: [
-                      for (final d in ref.departments)
-                        DropdownMenuItem(
-                          value: d.id,
-                          child: Text(d.name, overflow: TextOverflow.ellipsis),
-                        ),
+                  FormSection(
+                    icon: Icons.category_rounded,
+                    title: 'Category details',
+                    children: [
+                      AppTextField(
+                        label: 'Category name',
+                        controller: _name,
+                        textInputAction: TextInputAction.done,
+                        validator: Validators.categoryName,
+                        enabled: !busy,
+                      ),
+                      const SizedBox(height: 16),
+                      AppDropdownField<String>(
+                        label: 'Default department',
+                        value: departmentValue,
+                        enabled: !busy,
+                        items: [
+                          for (final d in ref.departments)
+                            DropdownMenuItem(
+                              value: d.id,
+                              child: Text(d.name,
+                                  overflow: TextOverflow.ellipsis),
+                            ),
+                        ],
+                        onChanged: (id) => setState(() => _departmentId = id),
+                        validator: (v) => Validators.selection(v, 'department'),
+                      ),
+                      const SizedBox(height: 8),
+                      SwitchListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: const Text('Active'),
+                        subtitle: const Text(
+                            'Inactive categories are hidden from the complaint form.'),
+                        value: _isActive,
+                        onChanged:
+                            busy ? null : (v) => setState(() => _isActive = v),
+                      ),
                     ],
-                    onChanged: (id) => setState(() => _departmentId = id),
-                    validator: (v) => Validators.selection(v, 'department'),
-                  ),
-                  const SizedBox(height: 8),
-                  SwitchListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: const Text('Active'),
-                    subtitle: const Text(
-                        'Inactive categories are hidden from the complaint form.'),
-                    value: _isActive,
-                    onChanged:
-                        busy ? null : (v) => setState(() => _isActive = v),
                   ),
                   const SizedBox(height: 24),
                   AppButton(
@@ -172,8 +185,8 @@ class _CategoryFormViewState extends State<CategoryFormView> {
                     const SizedBox(height: 12),
                     AppButton(
                       label: 'Delete category',
-                      icon: Icons.delete_outline,
-                      style: AppButtonStyle.outlined,
+                      icon: Icons.delete,
+                      style: AppButtonStyle.danger,
                       onPressed: busy ? null : _delete,
                     ),
                   ],

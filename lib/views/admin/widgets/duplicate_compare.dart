@@ -22,7 +22,13 @@ class DuplicateCompare extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Expanded(child: _Side(heading: 'This ticket', complaint: thisTicket)),
+        Expanded(
+          child: _Side(
+            heading: 'This ticket',
+            complaint: thisTicket,
+            highlight: true,
+          ),
+        ),
         const SizedBox(width: 12),
         Expanded(child: _Side(heading: 'Other ticket', complaint: otherTicket)),
       ],
@@ -31,10 +37,15 @@ class DuplicateCompare extends StatelessWidget {
 }
 
 class _Side extends StatelessWidget {
-  const _Side({required this.heading, required this.complaint});
+  const _Side({
+    required this.heading,
+    required this.complaint,
+    this.highlight = false,
+  });
 
   final String heading;
   final Complaint complaint;
+  final bool highlight;
 
   @override
   Widget build(BuildContext context) {
@@ -57,7 +68,10 @@ class _Side extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.background,
         borderRadius: AppTheme.borderRadius,
-        border: Border.all(color: AppColors.border),
+        border: Border.all(
+          color: highlight ? AppColors.accent : AppColors.border,
+          width: highlight ? 1.6 : 1,
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

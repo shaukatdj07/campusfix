@@ -24,6 +24,29 @@ class AnalyticsViewModel extends ChangeNotifier {
   String? get errorMessage => _errorMessage;
   bool get hasData => _snapshot != null && _snapshot!.complaints.isNotEmpty;
 
+  /// Reports submitted on each of the last 7 days, oldest first.
+  List<({String label, int count})> get lastSevenDays {
+    final snapshot = _snapshot;
+    if (snapshot == null) return const [];
+    const names = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    final today = DateTime.now();
+    final start = DateTime(today.year, today.month, today.day);
+
+    return [
+      for (var i = 6; i >= 0; i--)
+        () {
+          final day = start.subtract(Duration(days: i));
+          final count = snapshot.complaints
+              .where((c) =>
+                  c.createdAt.year == day.year &&
+                  c.createdAt.month == day.month &&
+                  c.createdAt.day == day.day)
+              .length;
+          return (label: names[day.weekday - 1], count: count);
+        }(),
+    ];
+  }
+
   /// Fetches fresh data. The previous report stays visible while refreshing.
   Future<void> load() async {
     if (_snapshot == null) {

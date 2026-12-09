@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 
+import '../../core/theme/app_colors.dart';
 import '../../core/utils/responsive.dart';
+import '../../core/widgets/fade_slide_in.dart';
 import 'categories_management_view.dart';
 import 'staff_management_view.dart';
 
-/// Entry point for admin management tools.
 class AdminManageView extends StatelessWidget {
   const AdminManageView({super.key});
 
@@ -14,8 +15,9 @@ class AdminManageView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
     return Scaffold(
-      appBar: AppBar(title: const Text('Manage')),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(vertical: 16),
@@ -24,18 +26,31 @@ class AdminManageView extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                _ManageTile(
-                  icon: Icons.category_outlined,
-                  title: 'Categories',
-                  subtitle: 'Add or edit complaint categories and their default departments.',
-                  onTap: () => _open(context, const CategoriesManagementView()),
+                Text('Manage', style: theme.textTheme.headlineMedium),
+                const SizedBox(height: 2),
+                Text('Set up how complaints are organised and who handles them.',
+                    style: theme.textTheme.bodyMedium),
+                const SizedBox(height: 24),
+                FadeSlideIn(
+                  child: _ManageTile(
+                    icon: Icons.category_outlined,
+                    title: 'Categories',
+                    subtitle:
+                        'Add or edit complaint categories and their default departments.',
+                    onTap: () =>
+                        _open(context, const CategoriesManagementView()),
+                  ),
                 ),
                 const SizedBox(height: 12),
-                _ManageTile(
-                  icon: Icons.engineering_outlined,
-                  title: 'Staff accounts',
-                  subtitle: 'Create department staff accounts and change their department.',
-                  onTap: () => _open(context, const StaffManagementView()),
+                FadeSlideIn(
+                  delay: const Duration(milliseconds: 60),
+                  child: _ManageTile(
+                    icon: Icons.engineering_outlined,
+                    title: 'Staff accounts',
+                    subtitle:
+                        'Create department staff accounts and change their department.',
+                    onTap: () => _open(context, const StaffManagementView()),
+                  ),
                 ),
               ],
             ),
@@ -70,19 +85,27 @@ class _ManageTile extends StatelessWidget {
           padding: const EdgeInsets.all(16),
           child: Row(
             children: [
-              Icon(icon, size: 32, color: theme.colorScheme.primary),
+              Container(
+                width: 52,
+                height: 52,
+                decoration: BoxDecoration(
+                  color: AppColors.accent,
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: Icon(icon, size: 26, color: Colors.white),
+              ),
               const SizedBox(width: 16),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(title, style: theme.textTheme.titleMedium),
-                    const SizedBox(height: 4),
-                    Text(subtitle, style: theme.textTheme.bodyMedium),
+                    const SizedBox(height: 2),
+                    Text(subtitle, style: theme.textTheme.bodySmall),
                   ],
                 ),
               ),
-              const Icon(Icons.chevron_right),
+              const Icon(Icons.chevron_right, color: AppColors.textSecondary),
             ],
           ),
         ),
