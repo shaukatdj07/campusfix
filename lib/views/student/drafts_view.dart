@@ -6,7 +6,8 @@ import '../../core/utils/responsive.dart';
 import '../../core/widgets/app_dialog.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/error_state.dart';
-import '../../core/widgets/loading_indicator.dart';
+import '../../core/widgets/fade_slide_in.dart';
+import '../../core/widgets/skeleton.dart';
 import '../../models/complaint_draft.dart';
 import '../../viewmodels/auth_viewmodel.dart';
 import '../../viewmodels/drafts_viewmodel.dart';
@@ -63,12 +64,16 @@ class DraftsView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     final vm = context.watch<DraftsViewModel>();
     final ref = context.watch<ReferenceDataViewModel>();
 
     final Widget body;
     if (vm.status == DraftsStatus.idle || vm.status == DraftsStatus.loading) {
-      body = const LoadingIndicator();
+      body = const SingleChildScrollView(
+        padding: EdgeInsets.only(top: 8),
+        child: SkeletonList(count: 3),
+      );
     } else if (vm.status == DraftsStatus.error) {
       body = ErrorState(
         message: vm.errorMessage ?? 'Something went wrong.',
@@ -85,21 +90,23 @@ class DraftsView extends StatelessWidget {
       );
     } else {
       body = ListView.separated(
-        padding: const EdgeInsets.symmetric(vertical: 16),
+        padding: const EdgeInsets.only(top: 8, bottom: 24),
         itemCount: vm.drafts.length,
         separatorBuilder: (_, __) => const SizedBox(height: 12),
         itemBuilder: (context, index) {
           final draft = vm.drafts[index];
           return ResponsiveCenter(
             maxWidth: 720,
-            child: DraftCard(
-              draft: draft,
-              categoryName:
-                  draft.categoryId == null
-                      ? null
-                      : ref.categoryById(draft.categoryId!)?.name,
-              onTap: () => _openDraft(context, draft),
-              onDelete: () => _confirmDelete(context, draft),
+            child: FadeSlideIn(
+              delay: Duration(milliseconds: 40 * (index > 5 ? 5 : index)),
+              child: DraftCard(
+                draft: draft,
+                categoryName: draft.categoryId == null
+                    ? null
+                    : ref.categoryById(draft.categoryId!)?.name,
+                onTap: () => _openDraft(context, draft),
+                onDelete: () => _confirmDelete(context, draft),
+              ),
             ),
           );
         },
@@ -107,8 +114,29 @@ class DraftsView extends StatelessWidget {
     }
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Drafts')),
-      body: SafeArea(child: body),
+      body: SafeArea(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            ResponsiveCenter(
+              maxWidth: 720,
+              child: Padding(
+                padding: const EdgeInsets.only(top: 16, bottom: 8),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Drafts', style: theme.textTheme.headlineMedium),
+                    const SizedBox(height: 2),
+                    Text('Saved on this device until you send them.',
+                        style: theme.textTheme.bodyMedium),
+                  ],
+                ),
+              ),
+            ),
+            Expanded(child: body),
+          ],
+        ),
+      ),
     );
   }
 }

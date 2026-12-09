@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../models/complaint_status.dart';
 
-/// One card listing the count for each status. Tapping a row filters by it.
 class StatusSummaryCard extends StatelessWidget {
   const StatusSummaryCard({
     super.key,

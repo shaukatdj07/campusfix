@@ -31,7 +31,14 @@ class _ImageViewerViewState extends State<ImageViewerView> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Colors.black,
       appBar: AppBar(
+        backgroundColor: Colors.black,
+        foregroundColor: Colors.white,
+        titleTextStyle: Theme.of(context)
+            .textTheme
+            .titleMedium
+            ?.copyWith(color: Colors.white),
         title: Text('Photo ${_index + 1} of ${widget.urls.length}'),
       ),
       body: SafeArea(

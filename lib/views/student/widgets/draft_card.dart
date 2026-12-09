@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/date_formatter.dart';
 import '../../../models/complaint_draft.dart';
 
@@ -30,41 +31,49 @@ class DraftCard extends StatelessWidget {
       if (categoryName != null && categoryName!.isNotEmpty) categoryName!,
       if (photos > 0) '$photos ${photos == 1 ? 'photo' : 'photos'}',
       'Saved ${DateFormatter.shortDate(draft.updatedAt)}',
-    ].join(' | ');
+    ].join('  |  ');
 
     return Card(
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 4, 8),
+          padding: const EdgeInsets.fromLTRB(16, 14, 6, 14),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: AppColors.secondary,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: const Icon(Icons.edit_note_rounded,
+                    color: AppColors.accent),
+              ),
+              const SizedBox(width: 14),
               Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 8),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(title,
-                          style: theme.textTheme.titleMedium,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis),
-                      if (location.isNotEmpty) ...[
-                        const SizedBox(height: 4),
-                        Text(location,
-                            style: theme.textTheme.bodyMedium,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis),
-                      ],
-                      const SizedBox(height: 4),
-                      Text(meta,
-                          style: theme.textTheme.bodyMedium,
-                          maxLines: 2,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title,
+                        style: theme.textTheme.titleMedium,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis),
+                    if (location.isNotEmpty) ...[
+                      const SizedBox(height: 2),
+                      Text(location,
+                          style: theme.textTheme.bodySmall,
+                          maxLines: 1,
                           overflow: TextOverflow.ellipsis),
                     ],
-                  ),
+                    const SizedBox(height: 4),
+                    Text(meta,
+                        style: theme.textTheme.bodySmall,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis),
+                  ],
                 ),
               ),
               IconButton(

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/constants/app_config.dart';
+import '../../core/theme/app_colors.dart';
 import '../../core/utils/responsive.dart';
 import '../../core/utils/validators.dart';
 import '../../core/widgets/app_button.dart';
@@ -11,6 +12,8 @@ import '../../core/widgets/app_text_field.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/error_banner.dart';
 import '../../core/widgets/error_state.dart';
+import '../../core/widgets/fade_slide_in.dart';
+import '../../core/widgets/form_section.dart';
 import '../../core/widgets/image_upload_field.dart';
 import '../../core/widgets/loading_indicator.dart';
 import '../../core/widgets/location_field.dart';
@@ -24,7 +27,6 @@ import '../../viewmodels/complaint_form_viewmodel.dart';
 import '../../viewmodels/reference_data_viewmodel.dart';
 import 'location_picker_view.dart';
 
-/// New complaint form. Pass [draft] to continue a saved draft.
 class ComplaintFormView extends StatelessWidget {
   const ComplaintFormView({super.key, this.draft});
 
@@ -234,7 +236,7 @@ class _FormScaffoldState extends State<_FormScaffold> {
 
     return SingleChildScrollView(
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-      padding: const EdgeInsets.symmetric(vertical: 16),
+      padding: const EdgeInsets.symmetric(vertical: 8),
       child: ResponsiveCenter(
         maxWidth: 560,
         child: Form(
@@ -242,80 +244,121 @@ class _FormScaffoldState extends State<_FormScaffold> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (vm.errorMessage != null) ...[
-                ErrorBanner(message: vm.errorMessage!),
-                const SizedBox(height: 16),
-              ],
-              AppDropdownField<String>(
-                label: 'Category',
-                value: categoryValue,
-                enabled: !busy,
-                items: [
-                  for (final c in ref.categories)
-                    DropdownMenuItem(
-                      value: c.id,
-                      child: Text(c.name, overflow: TextOverflow.ellipsis),
+              Text('Report an issue',
+                  style: Theme.of(context).textTheme.headlineMedium),
+              const SizedBox(height: 4),
+              Text('Tell us what is wrong and where, and we will route it.',
+                  style: Theme.of(context).textTheme.bodyMedium),
+              const SizedBox(height: 20),
+              AnimatedSize(
+                duration: const Duration(milliseconds: 220),
+                curve: Curves.easeOut,
+                alignment: Alignment.topCenter,
+                child: vm.errorMessage == null
+                    ? const SizedBox(width: double.infinity)
+                    : Padding(
+                        padding: const EdgeInsets.only(bottom: 16),
+                        child: ErrorBanner(message: vm.errorMessage!),
+                      ),
+              ),
+              FadeSlideIn(
+                child: FormSection(
+                  icon: Icons.report_problem_outlined,
+                  title: 'The issue',
+                  children: [
+                    AppDropdownField<String>(
+                      label: 'Category',
+                      value: categoryValue,
+                      enabled: !busy,
+                      items: [
+                        for (final c in ref.categories)
+                          DropdownMenuItem(
+                            value: c.id,
+                            child:
+                                Text(c.name, overflow: TextOverflow.ellipsis),
+                          ),
+                      ],
+                      onChanged: vm.setCategory,
+                      validator: (v) => Validators.selection(v, 'category'),
                     ),
-                ],
-                onChanged: vm.setCategory,
-                validator: (v) => Validators.selection(v, 'category'),
-              ),
-              const SizedBox(height: 16),
-              AppTextField(
-                label: 'Title',
-                controller: _title,
-                textInputAction: TextInputAction.next,
-                validator: Validators.complaintTitle,
-                enabled: !busy,
-              ),
-              const SizedBox(height: 16),
-              AppTextField(
-                label: 'Description (optional)',
-                controller: _description,
-                maxLines: 4,
-                validator: Validators.complaintDescription,
-                enabled: !busy,
-              ),
-              const SizedBox(height: 16),
-              AppDropdownField<String>(
-                label: 'Building',
-                value: buildingValue,
-                enabled: !busy,
-                items: [
-                  for (final b in ref.buildings)
-                    DropdownMenuItem(
-                      value: b.name,
-                      child: Text(b.name, overflow: TextOverflow.ellipsis),
+                    const SizedBox(height: 16),
+                    AppTextField(
+                      label: 'Title',
+                      controller: _title,
+                      textInputAction: TextInputAction.next,
+                      validator: Validators.complaintTitle,
+                      enabled: !busy,
                     ),
-                ],
-                onChanged: vm.setBuilding,
-                validator: (v) => Validators.selection(v, 'building'),
+                    const SizedBox(height: 16),
+                    AppTextField(
+                      label: 'Description (optional)',
+                      controller: _description,
+                      maxLines: 4,
+                      validator: Validators.complaintDescription,
+                      enabled: !busy,
+                    ),
+                  ],
+                ),
               ),
               const SizedBox(height: 16),
-              AppTextField(
-                label: 'Room number',
-                controller: _room,
-                textInputAction: TextInputAction.done,
-                validator: Validators.roomNumber,
-                enabled: !busy,
+              FadeSlideIn(
+                delay: const Duration(milliseconds: 60),
+                child: FormSection(
+                  icon: Icons.place_outlined,
+                  title: 'Where is it',
+                  children: [
+                    AppDropdownField<String>(
+                      label: 'Building',
+                      value: buildingValue,
+                      enabled: !busy,
+                      items: [
+                        for (final b in ref.buildings)
+                          DropdownMenuItem(
+                            value: b.name,
+                            child:
+                                Text(b.name, overflow: TextOverflow.ellipsis),
+                          ),
+                      ],
+                      onChanged: vm.setBuilding,
+                      validator: (v) => Validators.selection(v, 'building'),
+                    ),
+                    const SizedBox(height: 16),
+                    AppTextField(
+                      label: 'Room number',
+                      controller: _room,
+                      textInputAction: TextInputAction.done,
+                      validator: Validators.roomNumber,
+                      enabled: !busy,
+                    ),
+                    const SizedBox(height: 20),
+                    LocationField(
+                      location: vm.location,
+                      enabled: !busy,
+                      onPick: _pickLocation,
+                      onRemove: () => vm.setLocation(null),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 16),
+              FadeSlideIn(
+                delay: const Duration(milliseconds: 120),
+                child: FormSection(
+                  icon: Icons.photo_camera_outlined,
+                  title: 'Evidence',
+                  children: [
+                    ImageUploadField(
+                      imagePaths: vm.imagePaths,
+                      maxImages: AppConfig.maxComplaintImages,
+                      enabled: !busy,
+                      errorText: vm.imageError,
+                      onPick: vm.addPhotos,
+                      onRemove: vm.removePhoto,
+                    ),
+                  ],
+                ),
               ),
               const SizedBox(height: 24),
-              LocationField(
-                location: vm.location,
-                enabled: !busy,
-                onPick: _pickLocation,
-                onRemove: () => vm.setLocation(null),
-              ),
-              const SizedBox(height: 24),
-              ImageUploadField(
-                imagePaths: vm.imagePaths,
-                maxImages: AppConfig.maxComplaintImages,
-                enabled: !busy,
-                errorText: vm.imageError,
-                onPick: vm.addPhotos,
-                onRemove: vm.removePhoto,
-              ),
-              const SizedBox(height: 32),
               AppButton(
                 label: 'Submit complaint',
                 isLoading: vm.isSubmitting,
@@ -329,6 +372,7 @@ class _FormScaffoldState extends State<_FormScaffold> {
                 isLoading: vm.isSavingDraft,
                 onPressed: busy ? null : _saveDraft,
               ),
+              const SizedBox(height: 16),
             ],
           ),
         ),
@@ -346,6 +390,9 @@ class _SuccessView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final color = queuedOffline ? AppColors.warning : AppColors.success;
+    final soft = queuedOffline ? const Color(0xFFFFF3DC) : const Color(0xFFDFF5EB);
+
     return Center(
       child: SingleChildScrollView(
         child: ResponsiveCenter(
@@ -354,34 +401,72 @@ class _SuccessView extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Icon(Icons.assignment_turned_in_outlined,
-                  size: 56, color: theme.colorScheme.primary),
-              const SizedBox(height: 16),
-              Text(
-                queuedOffline ? 'Saved on this device' : 'Complaint submitted',
-                style: theme.textTheme.titleLarge,
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 8),
-              Text(
-                queuedOffline
-                    ? 'You appear to be offline. It will be sent when your connection returns.'
-                    : 'An administrator will review it soon.',
-                style: theme.textTheme.bodyMedium,
-                textAlign: TextAlign.center,
+              Center(
+                child: TweenAnimationBuilder<double>(
+                  tween: Tween(begin: 0.6, end: 1),
+                  duration: const Duration(milliseconds: 600),
+                  curve: Curves.elasticOut,
+                  builder: (context, scale, child) =>
+                      Transform.scale(scale: scale, child: child),
+                  child: Container(
+                    width: 96,
+                    height: 96,
+                    decoration: BoxDecoration(color: soft, shape: BoxShape.circle),
+                    child: Icon(
+                      queuedOffline
+                          ? Icons.cloud_off_rounded
+                          : Icons.check_rounded,
+                      size: 52,
+                      color: color,
+                    ),
+                  ),
+                ),
               ),
               const SizedBox(height: 24),
-              Text('Ticket ID',
-                  style: theme.textTheme.bodyMedium,
-                  textAlign: TextAlign.center),
-              const SizedBox(height: 4),
-              SelectableText(ticketId,
-                  style: theme.textTheme.headlineMedium,
-                  textAlign: TextAlign.center),
-              const SizedBox(height: 32),
-              AppButton(
-                label: 'Back to dashboard',
-                onPressed: () => Navigator.of(context).pop(),
+              FadeSlideIn(
+                delay: const Duration(milliseconds: 150),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(
+                      queuedOffline
+                          ? 'Saved on this device'
+                          : 'Complaint submitted',
+                      style: theme.textTheme.headlineMedium,
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      queuedOffline
+                          ? 'You appear to be offline. It will be sent when your connection returns.'
+                          : 'An administrator will review it soon.',
+                      style: theme.textTheme.bodyMedium,
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 24),
+                    Card(
+                      child: Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: Column(
+                          children: [
+                            Text('Ticket ID', style: theme.textTheme.bodySmall),
+                            const SizedBox(height: 4),
+                            SelectableText(ticketId,
+                                style: theme.textTheme.titleLarge?.copyWith(
+                                    letterSpacing: 1,
+                                    color: AppColors.accent),
+                                textAlign: TextAlign.center),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 32),
+                    AppButton(
+                      label: 'Back to home',
+                      onPressed: () => Navigator.of(context).pop(),
+                    ),
+                  ],
+                ),
               ),
             ],
           ),

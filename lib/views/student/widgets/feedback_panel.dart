@@ -5,6 +5,7 @@ import '../../../core/constants/app_config.dart';
 import '../../../core/utils/date_formatter.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_text_field.dart';
+import '../../../core/widgets/form_section.dart';
 import '../../../core/widgets/reason_sheet.dart';
 import '../../../core/widgets/star_rating.dart';
 import '../../../models/complaint.dart';
@@ -13,8 +14,7 @@ import '../../../models/complaint_status.dart';
 import '../../../models/complaint_workflow.dart';
 import '../../../viewmodels/feedback_viewmodel.dart';
 
-/// Rating and recheck for the student, or the rating they already gave.
-/// Shows nothing while the complaint is not resolved and has no feedback.
+
 class FeedbackPanel extends StatefulWidget {
   const FeedbackPanel({super.key, required this.complaint});
 
@@ -99,80 +99,65 @@ class _FeedbackPanelState extends State<FeedbackPanel> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Form(
-              key: _formKey,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text('Rate the work', style: theme.textTheme.titleMedium),
-                  const SizedBox(height: 4),
-                  Text('How well was the issue fixed?',
-                      style: theme.textTheme.bodyMedium),
-                  const SizedBox(height: 8),
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: StarRating(
-                      rating: _rating,
-                      size: 32,
-                      onChanged:
-                          busy ? null : (v) => setState(() => _rating = v),
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  AppTextField(
-                    label: 'Comments (optional)',
-                    controller: _message,
-                    maxLines: 3,
-                    enabled: !busy,
-                    validator: (v) =>
-                        (v?.trim().length ?? 0) > AppConfig.maxFeedbackLength
-                            ? 'Keep it under ${AppConfig.maxFeedbackLength} characters'
-                            : null,
-                  ),
-                  const SizedBox(height: 12),
-                  AppButton(
-                    label: 'Submit feedback',
-                    isLoading: busy,
-                    onPressed:
-                        busy || _rating == 0 ? null : () => _submitFeedback(vm),
-                  ),
-                ],
+        FormSection(
+          icon: Icons.star_outline_rounded,
+          title: 'Rate the work',
+          children: [
+            Text('How well was the issue fixed?',
+                style: theme.textTheme.bodyMedium),
+            const SizedBox(height: 8),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: StarRating(
+                rating: _rating,
+                size: 36,
+                onChanged: busy ? null : (v) => setState(() => _rating = v),
               ),
             ),
-          ),
+            const SizedBox(height: 12),
+            Form(
+              key: _formKey,
+              child: AppTextField(
+                label: 'Comments (optional)',
+                controller: _message,
+                maxLines: 3,
+                enabled: !busy,
+                validator: (v) =>
+                    (v?.trim().length ?? 0) > AppConfig.maxFeedbackLength
+                        ? 'Keep it under ${AppConfig.maxFeedbackLength} characters'
+                        : null,
+              ),
+            ),
+            const SizedBox(height: 12),
+            AppButton(
+              label: 'Submit feedback',
+              isLoading: busy,
+              onPressed: busy || _rating == 0 ? null : () => _submitFeedback(vm),
+            ),
+          ],
         ),
         const SizedBox(height: 12),
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text('Issue still not fixed?',
-                    style: theme.textTheme.titleMedium),
-                const SizedBox(height: 4),
-                Text(
-                  canRecheck
-                      ? 'Request a recheck and an administrator will review it again. You can do this once, and only before rating.'
-                      : c.isLinked
-                          ? 'This report is combined with others, so a recheck is handled by an administrator.'
-                          : 'A recheck was already requested for this complaint.',
-                  style: theme.textTheme.bodyMedium,
-                ),
-                if (canRecheck) ...[
-                  const SizedBox(height: 12),
-                  AppButton(
-                    label: 'Request recheck',
-                    style: AppButtonStyle.outlined,
-                    onPressed: busy ? null : () => _requestRecheck(vm),
-                  ),
-                ],
-              ],
+        FormSection(
+          icon: Icons.replay_rounded,
+          title: 'Issue still not fixed?',
+          children: [
+            Text(
+              canRecheck
+                  ? 'Request a recheck and an administrator will review it again. You can do this once, and only before rating.'
+                  : c.isLinked
+                      ? 'This report is combined with others, so a recheck is handled by an administrator.'
+                      : 'A recheck was already requested for this complaint.',
+              style: theme.textTheme.bodyMedium,
             ),
-          ),
+            if (canRecheck) ...[
+              const SizedBox(height: 12),
+              AppButton(
+                label: 'Request recheck',
+                style: AppButtonStyle.outlined,
+                onPressed: busy ? null : () => _requestRecheck(vm),
+              ),
+            ],
+          ],
         ),
       ],
     );
@@ -187,25 +172,19 @@ class _FeedbackSummary extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('Your feedback', style: theme.textTheme.titleMedium),
-            const SizedBox(height: 8),
-            StarRating(rating: feedback.rating, size: 24),
-            if (feedback.message.trim().isNotEmpty) ...[
-              const SizedBox(height: 8),
-              Text(feedback.message, style: theme.textTheme.bodyLarge),
-            ],
-            const SizedBox(height: 8),
-            Text(DateFormatter.dateTime(feedback.createdAt),
-                style: theme.textTheme.bodyMedium),
-          ],
-        ),
-      ),
+    return FormSection(
+      icon: Icons.star_rounded,
+      title: 'Your feedback',
+      children: [
+        StarRating(rating: feedback.rating, size: 28),
+        if (feedback.message.trim().isNotEmpty) ...[
+          const SizedBox(height: 10),
+          Text(feedback.message, style: theme.textTheme.bodyLarge),
+        ],
+        const SizedBox(height: 10),
+        Text(DateFormatter.dateTime(feedback.createdAt),
+            style: theme.textTheme.bodySmall),
+      ],
     );
   }
 }
