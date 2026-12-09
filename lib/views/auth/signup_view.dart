@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/constants/app_config.dart';
-import '../../core/utils/responsive.dart';
 import '../../core/utils/validators.dart';
 import '../../core/widgets/app_button.dart';
 import '../../core/widgets/app_text_field.dart';
+import '../../core/widgets/auth_scaffold.dart';
 import '../../core/widgets/error_banner.dart';
 import '../../viewmodels/auth_viewmodel.dart';
 
@@ -52,84 +52,84 @@ class _SignUpViewState extends State<SignUpView> {
   @override
   Widget build(BuildContext context) {
     final vm = context.watch<AuthViewModel>();
-    final theme = Theme.of(context);
     final domains =
         AppConfig.allowedEmailDomains.map((d) => '@$d').join(', ');
 
-    return Scaffold(
-      appBar: AppBar(title: const Text('Create account')),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-          padding: const EdgeInsets.symmetric(vertical: 16),
-          child: ResponsiveCenter(
-            maxWidth: 440,
-            child: Form(
-              key: _formKey,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text('Register with your university email ($domains).',
-                      style: theme.textTheme.bodyMedium),
-                  const SizedBox(height: 24),
-                  if (vm.errorMessage != null) ...[
-                    ErrorBanner(message: vm.errorMessage!),
-                    const SizedBox(height: 16),
-                  ],
-                  AppTextField(
-                    label: 'Full name',
-                    controller: _name,
-                    textInputAction: TextInputAction.next,
-                    validator: Validators.fullName,
-                    enabled: !vm.isBusy,
-                  ),
-                  const SizedBox(height: 16),
-                  AppTextField(
-                    label: 'Registration number',
-                    controller: _registration,
-                    textInputAction: TextInputAction.next,
-                    validator: Validators.registrationNumber,
-                    enabled: !vm.isBusy,
-                  ),
-                  const SizedBox(height: 16),
-                  AppTextField(
-                    label: 'University email',
-                    controller: _email,
-                    keyboardType: TextInputType.emailAddress,
-                    textInputAction: TextInputAction.next,
-                    validator: Validators.universityEmail,
-                    enabled: !vm.isBusy,
-                  ),
-                  const SizedBox(height: 16),
-                  AppTextField(
-                    label: 'Password',
-                    controller: _password,
-                    obscureText: true,
-                    textInputAction: TextInputAction.next,
-                    validator: Validators.password,
-                    enabled: !vm.isBusy,
-                  ),
-                  const SizedBox(height: 16),
-                  AppTextField(
-                    label: 'Confirm password',
-                    controller: _confirm,
-                    obscureText: true,
-                    textInputAction: TextInputAction.done,
-                    onFieldSubmitted: (_) => _submit(),
-                    validator: (v) =>
-                        Validators.confirmPassword(v, _password.text),
-                    enabled: !vm.isBusy,
-                  ),
-                  const SizedBox(height: 24),
-                  AppButton(
-                    label: 'Create account',
-                    isLoading: vm.isBusy,
-                    onPressed: _submit,
-                  ),
-                ],
-              ),
+    return AuthScaffold(
+      showBack: true,
+      title: 'Create your account',
+      subtitle: 'Register with your university email ($domains).',
+      child: Form(
+        key: _formKey,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            AnimatedSize(
+              duration: const Duration(milliseconds: 220),
+              curve: Curves.easeOut,
+              alignment: Alignment.topCenter,
+              child: vm.errorMessage == null
+                  ? const SizedBox(width: double.infinity)
+                  : Padding(
+                      padding: const EdgeInsets.only(bottom: 16),
+                      child: ErrorBanner(message: vm.errorMessage!),
+                    ),
             ),
-          ),
+            AppTextField(
+              label: 'Full name',
+              controller: _name,
+              prefixIcon: Icons.person_outline,
+              textInputAction: TextInputAction.next,
+              validator: Validators.fullName,
+              enabled: !vm.isBusy,
+            ),
+            const SizedBox(height: 16),
+            AppTextField(
+              label: 'Registration number',
+              controller: _registration,
+              prefixIcon: Icons.badge_outlined,
+              textInputAction: TextInputAction.next,
+              validator: Validators.registrationNumber,
+              enabled: !vm.isBusy,
+            ),
+            const SizedBox(height: 16),
+            AppTextField(
+              label: 'University email',
+              controller: _email,
+              prefixIcon: Icons.mail_outline,
+              keyboardType: TextInputType.emailAddress,
+              textInputAction: TextInputAction.next,
+              validator: Validators.universityEmail,
+              enabled: !vm.isBusy,
+            ),
+            const SizedBox(height: 16),
+            AppTextField(
+              label: 'Password',
+              controller: _password,
+              prefixIcon: Icons.lock_outline,
+              obscureText: true,
+              textInputAction: TextInputAction.next,
+              validator: Validators.password,
+              enabled: !vm.isBusy,
+            ),
+            const SizedBox(height: 16),
+            AppTextField(
+              label: 'Confirm password',
+              controller: _confirm,
+              prefixIcon: Icons.lock_outline,
+              obscureText: true,
+              textInputAction: TextInputAction.done,
+              onFieldSubmitted: (_) => _submit(),
+              validator: (v) => Validators.confirmPassword(v, _password.text),
+              enabled: !vm.isBusy,
+            ),
+            const SizedBox(height: 24),
+            AppButton(
+              label: 'Create account',
+              isLoading: vm.isBusy,
+              onPressed: _submit,
+            ),
+          ],
         ),
       ),
     );

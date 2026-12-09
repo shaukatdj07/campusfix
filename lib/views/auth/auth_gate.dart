@@ -11,8 +11,7 @@ import '../staff/staff_dashboard_view.dart';
 import '../student/student_dashboard_view.dart';
 import 'login_view.dart';
 
-/// Decides what the user sees: login, or the area for their role.
-/// Role comes from the Firestore profile, not from anything the user can edit.
+
 class AuthGate extends StatefulWidget {
   const AuthGate({super.key});
 
