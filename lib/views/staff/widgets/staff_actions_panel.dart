@@ -5,12 +5,12 @@ import '../../../core/constants/app_config.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_dialog.dart';
 import '../../../core/widgets/app_text_field.dart';
+import '../../../core/widgets/form_section.dart';
 import '../../../core/widgets/image_upload_field.dart';
 import '../../../models/complaint.dart';
 import '../../../models/complaint_status.dart';
 import '../../../viewmodels/staff_work_viewmodel.dart';
 
-/// Work actions for one complaint. Shows only what the current status allows.
 class StaffActionsPanel extends StatefulWidget {
   const StaffActionsPanel({super.key, required this.complaint});
 
@@ -60,8 +60,7 @@ class _StaffActionsPanelState extends State<StaffActionsPanel> {
     final confirmed = await showAppDialog<bool>(
       context: context,
       title: 'Mark as resolved?',
-      message:
-          'This closes your work on the complaint and the student can then rate it.',
+      message: 'This closes your work on the complaint and the student can then rate it.',
       actions: const [
         AppDialogAction(label: 'Cancel', value: false),
         AppDialogAction(label: 'Mark as resolved', value: true, isPrimary: true),
@@ -83,96 +82,114 @@ class _StaffActionsPanelState extends State<StaffActionsPanel> {
     final c = widget.complaint;
     final busy = vm.isBusy;
 
-    final children = <Widget>[
-      Text('Work actions', style: theme.textTheme.titleMedium),
-      const SizedBox(height: 16),
-    ];
-
     switch (c.status) {
       case ComplaintStatus.assigned:
-        children.addAll([
-          Text('Accept this assignment to start work on it.',
-              style: theme.textTheme.bodyMedium),
-          const SizedBox(height: 12),
-          AppButton(
-            label: 'Accept work',
-            isLoading: busy,
-            onPressed: busy
-                ? null
-                : () => _run(() => vm.accept(c), 'Work accepted.'),
-          ),
-        ]);
-      case ComplaintStatus.inProgress:
-        children.addAll([
-          Text('Progress note', style: theme.textTheme.titleMedium),
-          const SizedBox(height: 4),
-          Text('The student sees notes in the complaint timeline.',
-              style: theme.textTheme.bodyMedium),
-          const SizedBox(height: 12),
-          Form(
-            key: _noteKey,
-            child: AppTextField(
-              label: 'Note',
-              controller: _note,
-              maxLines: 3,
-              enabled: !busy,
-              validator: (v) {
-                final t = v?.trim() ?? '';
-                if (t.length < 3) return 'Enter at least 3 characters';
-                if (t.length > 400) return 'Keep it under 400 characters';
-                return null;
-              },
+        return FormSection(
+          icon: Icons.assignment_ind_outlined,
+          title: 'New assignment',
+          children: [
+            Text('Accept this assignment to start work on it.',
+                style: theme.textTheme.bodyMedium),
+            const SizedBox(height: 16),
+            AppButton(
+              label: 'Accept work',
+              icon: Icons.play_arrow_rounded,
+              isLoading: busy,
+              onPressed: busy
+                  ? null
+                  : () => _run(() => vm.accept(c), 'Work accepted.'),
             ),
-          ),
-          const SizedBox(height: 12),
-          AppButton(
-            label: 'Add note',
-            style: AppButtonStyle.outlined,
-            onPressed: busy ? null : () => _addNote(vm),
-          ),
-          const SizedBox(height: 24),
-          Text('Complete the work', style: theme.textTheme.titleMedium),
-          const SizedBox(height: 12),
-          ImageUploadField(
-            title: 'Completion photos (optional)',
-            imagePaths: vm.photos,
-            maxImages: AppConfig.maxResolutionImages,
-            enabled: !busy,
-            errorText: vm.photoError,
-            onPick: vm.addPhotos,
-            onRemove: vm.removePhoto,
-          ),
-          const SizedBox(height: 16),
-          AppTextField(
-            label: 'Completion note (optional)',
-            controller: _completion,
-            maxLines: 2,
-            enabled: !busy,
-          ),
-          const SizedBox(height: 12),
-          AppButton(
-            label: 'Mark as resolved',
-            isLoading: busy,
-            onPressed: busy ? null : () => _resolve(vm),
-          ),
-        ]);
-      case ComplaintStatus.resolved:
-        children.add(Text(
-            'You resolved this complaint. No further work actions are available.',
-            style: theme.textTheme.bodyMedium));
-      default:
-        children.add(Text('No work actions are available for this complaint.',
-            style: theme.textTheme.bodyMedium));
-    }
+          ],
+        );
 
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
+      case ComplaintStatus.inProgress:
+        return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: children,
-        ),
-      ),
-    );
+          children: [
+            FormSection(
+              icon: Icons.edit_note_outlined,
+              title: 'Progress note',
+              children: [
+                Text('The student sees notes in the complaint timeline.',
+                    style: theme.textTheme.bodyMedium),
+                const SizedBox(height: 16),
+                Form(
+                  key: _noteKey,
+                  child: AppTextField(
+                    label: 'Note',
+                    controller: _note,
+                    maxLines: 3,
+                    enabled: !busy,
+                    validator: (v) {
+                      final t = v?.trim() ?? '';
+                      if (t.length < 3) return 'Enter at least 3 characters';
+                      if (t.length > 400) return 'Keep it under 400 characters';
+                      return null;
+                    },
+                  ),
+                ),
+                const SizedBox(height: 12),
+                AppButton(
+                  label: 'Add note',
+                  icon: Icons.send_outlined,
+                  style: AppButtonStyle.outlined,
+                  onPressed: busy ? null : () => _addNote(vm),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            FormSection(
+              icon: Icons.task_alt_outlined,
+              title: 'Complete the work',
+              children: [
+                ImageUploadField(
+                  title: 'Completion photos (optional)',
+                  imagePaths: vm.photos,
+                  maxImages: AppConfig.maxResolutionImages,
+                  enabled: !busy,
+                  errorText: vm.photoError,
+                  onPick: vm.addPhotos,
+                  onRemove: vm.removePhoto,
+                ),
+                const SizedBox(height: 16),
+                AppTextField(
+                  label: 'Completion note (optional)',
+                  controller: _completion,
+                  maxLines: 2,
+                  enabled: !busy,
+                ),
+                const SizedBox(height: 12),
+                AppButton(
+                  label: 'Mark as resolved',
+                  icon: Icons.check_circle_outline,
+                  isLoading: busy,
+                  onPressed: busy ? null : () => _resolve(vm),
+                ),
+              ],
+            ),
+          ],
+        );
+
+      case ComplaintStatus.resolved:
+        return FormSection(
+          icon: Icons.verified_outlined,
+          title: 'Completed',
+          children: [
+            Text(
+                'You resolved this complaint. No further work actions are available.',
+                style: theme.textTheme.bodyMedium),
+          ],
+        );
+
+      default:
+        return FormSection(
+          icon: Icons.info_outline,
+          title: 'Work actions',
+          children: [
+            Text('No work actions are available for this complaint.',
+                style: theme.textTheme.bodyMedium),
+          ],
+        );
+    }
   }
 }
