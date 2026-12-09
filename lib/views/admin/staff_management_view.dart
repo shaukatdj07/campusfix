@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-
 import '../../core/utils/responsive.dart';
 import '../../core/widgets/app_dialog.dart';
 import '../../core/widgets/empty_state.dart';
+import '../../core/theme/app_colors.dart';
 import '../../core/widgets/error_state.dart';
-import '../../core/widgets/loading_indicator.dart';
+import '../../core/widgets/fade_slide_in.dart';
+import '../../core/widgets/label_badge.dart';
+import '../../core/widgets/skeleton.dart';
 import '../../data/repositories/staff_repository.dart';
 import '../../models/user_model.dart';
 import '../../viewmodels/management_status.dart';
@@ -110,7 +112,10 @@ class _StaffScaffoldState extends State<_StaffScaffold> {
 
     final Widget body;
     if (vm.status == ManagementStatus.loading) {
-      body = const LoadingIndicator();
+      body = const SingleChildScrollView(
+        padding: EdgeInsets.only(top: 16),
+        child: SkeletonList(count: 4),
+      );
     } else if (vm.status == ManagementStatus.error) {
       body = ErrorState(
         message: vm.errorMessage ?? 'Something went wrong.',
@@ -128,18 +133,21 @@ class _StaffScaffoldState extends State<_StaffScaffold> {
       body = ListView.separated(
         padding: const EdgeInsets.only(top: 16, bottom: 96),
         itemCount: vm.staff.length,
-        separatorBuilder: (_, __) => const SizedBox(height: 12),
+        separatorBuilder: (_, _) => const SizedBox(height: 12),
         itemBuilder: (context, index) {
           final staff = vm.staff[index];
           return ResponsiveCenter(
             maxWidth: 720,
-            child: _StaffCard(
+            child: FadeSlideIn(
+              delay: Duration(milliseconds: 40 * (index > 6 ? 6 : index)),
+              child: _StaffCard(
               staff: staff,
               departmentName: staff.departmentId == null
                   ? 'No department'
                   : ref.departmentName(staff.departmentId!),
               onTap: vm.isBusy ? null : () => _changeDepartment(staff),
               onDelete: vm.isBusy ? null : () => _confirmDelete(staff),
+            ),
             ),
           );
         },
@@ -171,6 +179,17 @@ class _StaffCard extends StatelessWidget {
   final VoidCallback? onTap;
   final VoidCallback? onDelete;
 
+  String get _initials {
+    final parts = staff.fullName
+        .trim()
+        .split(RegExp(r'\s+'))
+        .where((p) => p.isNotEmpty)
+        .toList();
+    if (parts.isEmpty) return '?';
+    if (parts.length == 1) return parts.first[0].toUpperCase();
+    return (parts.first[0] + parts.last[0]).toUpperCase();
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -179,9 +198,22 @@ class _StaffCard extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.fromLTRB(16, 14, 6, 14),
           child: Row(
             children: [
+              Container(
+                width: 46,
+                height: 46,
+                alignment: Alignment.center,
+                decoration: const BoxDecoration(
+                  color: AppColors.secondary,
+                  shape: BoxShape.circle,
+                ),
+                child: Text(_initials,
+                    style: theme.textTheme.titleMedium
+                        ?.copyWith(color: AppColors.accent)),
+              ),
+              const SizedBox(width: 14),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -190,23 +222,18 @@ class _StaffCard extends StatelessWidget {
                         style: theme.textTheme.titleMedium,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis),
-                    const SizedBox(height: 4),
                     Text(staff.email,
-                        style: theme.textTheme.bodyMedium,
+                        style: theme.textTheme.bodySmall,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis),
-                    const SizedBox(height: 4),
-                    Text(departmentName,
-                        style: theme.textTheme.bodyMedium,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis),
+                    const SizedBox(height: 8),
+                    LabelBadge(label: departmentName),
                   ],
                 ),
               ),
-              const Icon(Icons.edit_outlined),
               IconButton(
                 tooltip: 'Delete account',
-                icon: const Icon(Icons.delete_outline),
+                icon: const Icon(Icons.delete),
                 onPressed: onDelete,
               ),
             ],

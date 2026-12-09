@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/theme/app_colors.dart';
-import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_dropdown_field.dart';
 import '../../../models/department.dart';
@@ -17,12 +15,6 @@ Future<String?> showStaffDepartmentSheet(
   return showModalBottomSheet<String>(
     context: context,
     isScrollControlled: true,
-    backgroundColor: AppColors.surface,
-    elevation: 0,
-    shape: const RoundedRectangleBorder(
-      borderRadius:
-          BorderRadius.vertical(top: Radius.circular(AppTheme.radius)),
-    ),
     builder: (_) => _StaffDepartmentSheet(
       staffName: staffName,
       currentDepartmentId: currentDepartmentId,

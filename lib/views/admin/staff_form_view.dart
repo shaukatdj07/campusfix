@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/theme/app_colors.dart';
 import '../../core/utils/password_generator.dart';
 import '../../core/utils/responsive.dart';
 import '../../core/utils/validators.dart';
@@ -10,11 +11,12 @@ import '../../core/widgets/app_dropdown_field.dart';
 import '../../core/widgets/app_text_field.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/error_banner.dart';
+import '../../core/widgets/fade_slide_in.dart';
+import '../../core/widgets/form_section.dart';
 import '../../viewmodels/reference_data_viewmodel.dart';
 import '../../viewmodels/staff_management_viewmodel.dart';
 
-/// Create a department staff account. After success the temporary password is
-/// shown once so the admin can hand it over.
+
 class StaffFormView extends StatefulWidget {
   const StaffFormView({super.key});
 
@@ -30,7 +32,6 @@ class _StaffFormViewState extends State<StaffFormView> {
   String? _departmentId;
   String? _error;
 
-  // Set after a successful creation, for the credentials screen.
   _CreatedAccount? _created;
 
   @override
@@ -108,6 +109,8 @@ class _StaffFormViewState extends State<StaffFormView> {
 
   Widget _buildForm(StaffManagementViewModel vm, ReferenceDataViewModel ref) {
     final busy = vm.isBusy;
+    final theme = Theme.of(context);
+
     return SingleChildScrollView(
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       padding: const EdgeInsets.symmetric(vertical: 16),
@@ -120,62 +123,89 @@ class _StaffFormViewState extends State<StaffFormView> {
             children: [
               Text(
                 'Set a temporary password. The staff member can change it later with "Forgot password" on the sign in screen.',
-                style: Theme.of(context).textTheme.bodyMedium,
+                style: theme.textTheme.bodyMedium,
               ),
-              const SizedBox(height: 24),
-              if (_error != null) ...[
-                ErrorBanner(message: _error!),
-                const SizedBox(height: 16),
-              ],
-              AppTextField(
-                label: 'Full name',
-                controller: _name,
-                textInputAction: TextInputAction.next,
-                validator: Validators.fullName,
-                enabled: !busy,
+              const SizedBox(height: 20),
+              AnimatedSize(
+                duration: const Duration(milliseconds: 220),
+                curve: Curves.easeOut,
+                alignment: Alignment.topCenter,
+                child: _error == null
+                    ? const SizedBox(width: double.infinity)
+                    : Padding(
+                        padding: const EdgeInsets.only(bottom: 16),
+                        child: ErrorBanner(message: _error!),
+                      ),
               ),
-              const SizedBox(height: 16),
-              AppTextField(
-                label: 'Email',
-                controller: _email,
-                keyboardType: TextInputType.emailAddress,
-                textInputAction: TextInputAction.next,
-                validator: Validators.email,
-                enabled: !busy,
-              ),
-              const SizedBox(height: 16),
-              AppDropdownField<String>(
-                label: 'Department',
-                value: _departmentId,
-                enabled: !busy,
-                items: [
-                  for (final d in ref.departments)
-                    DropdownMenuItem(
-                      value: d.id,
-                      child: Text(d.name, overflow: TextOverflow.ellipsis),
+              FadeSlideIn(
+                child: FormSection(
+                  icon: Icons.person,
+                  title: 'Staff member',
+                  children: [
+                    AppTextField(
+                      label: 'Full name',
+                      controller: _name,
+                      prefixIcon: Icons.person,
+                      textInputAction: TextInputAction.next,
+                      validator: Validators.fullName,
+                      enabled: !busy,
                     ),
-                ],
-                onChanged: (id) => setState(() => _departmentId = id),
-                validator: (v) => Validators.selection(v, 'department'),
-              ),
-              const SizedBox(height: 16),
-              AppTextField(
-                label: 'Temporary password',
-                controller: _password,
-                obscureText: true,
-                textInputAction: TextInputAction.done,
-                validator: Validators.password,
-                enabled: !busy,
-              ),
-              Align(
-                alignment: Alignment.centerLeft,
-                child: TextButton.icon(
-                  onPressed: busy ? null : _generatePassword,
-                  icon: const Icon(Icons.autorenew),
-                  label: const Text('Generate password'),
+                    const SizedBox(height: 16),
+                    AppTextField(
+                      label: 'Email',
+                      controller: _email,
+                      prefixIcon: Icons.mail_outline,
+                      keyboardType: TextInputType.emailAddress,
+                      textInputAction: TextInputAction.next,
+                      validator: Validators.email,
+                      enabled: !busy,
+                    ),
+                    const SizedBox(height: 16),
+                    AppDropdownField<String>(
+                      label: 'Department',
+                      value: _departmentId,
+                      enabled: !busy,
+                      items: [
+                        for (final d in ref.departments)
+                          DropdownMenuItem(
+                            value: d.id,
+                            child: Text(d.name, overflow: TextOverflow.ellipsis),
+                          ),
+                      ],
+                      onChanged: (id) => setState(() => _departmentId = id),
+                      validator: (v) => Validators.selection(v, 'department'),
+                    ),
+                  ],
                 ),
               ),
               const SizedBox(height: 16),
+              FadeSlideIn(
+                delay: const Duration(milliseconds: 60),
+                child: FormSection(
+                  icon: Icons.lock_outline,
+                  title: 'Temporary password',
+                  children: [
+                    AppTextField(
+                      label: 'Password',
+                      controller: _password,
+                      prefixIcon: Icons.lock_outline,
+                      obscureText: true,
+                      textInputAction: TextInputAction.done,
+                      validator: Validators.password,
+                      enabled: !busy,
+                    ),
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: TextButton.icon(
+                        onPressed: busy ? null : _generatePassword,
+                        icon: const Icon(Icons.autorenew),
+                        label: const Text('Generate password'),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 24),
               AppButton(
                 label: 'Create account',
                 isLoading: busy,
@@ -223,14 +253,29 @@ class _CredentialsView extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    Widget row(String label, String value) => Padding(
-          padding: const EdgeInsets.only(bottom: 12),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+    Widget row(IconData icon, String label, String value) => Padding(
+          padding: const EdgeInsets.only(bottom: 14),
+          child: Row(
             children: [
-              Text(label, style: theme.textTheme.bodyMedium),
-              const SizedBox(height: 2),
-              SelectableText(value, style: theme.textTheme.bodyLarge),
+              Container(
+                width: 38,
+                height: 38,
+                decoration: BoxDecoration(
+                  color: AppColors.secondary,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(icon, size: 19, color: AppColors.accent),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(label, style: theme.textTheme.bodySmall),
+                    SelectableText(value, style: theme.textTheme.bodyLarge),
+                  ],
+                ),
+              ),
             ],
           ),
         );
@@ -242,38 +287,69 @@ class _CredentialsView extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('${account.name} can now sign in.',
-                style: theme.textTheme.titleLarge),
-            const SizedBox(height: 8),
-            Text(
-              'The password is shown only now and is not stored. Copy it and share it securely.',
-              style: theme.textTheme.bodyMedium,
-            ),
-            const SizedBox(height: 24),
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    row('Email', account.email),
-                    row('Temporary password', account.password),
-                    row('Department', account.departmentName),
-                  ],
+            Center(
+              child: TweenAnimationBuilder<double>(
+                tween: Tween(begin: 0.6, end: 1),
+                duration: const Duration(milliseconds: 600),
+                curve: Curves.elasticOut,
+                builder: (context, scale, child) =>
+                    Transform.scale(scale: scale, child: child),
+                child: Container(
+                  width: 84,
+                  height: 84,
+                  decoration: const BoxDecoration(
+                    color: Color(0xFFDFF5EB),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(Icons.check_rounded,
+                      size: 46, color: AppColors.success),
                 ),
               ),
             ),
-            const SizedBox(height: 24),
-            AppButton(
-              label: 'Copy credentials',
-              icon: Icons.copy_outlined,
-              onPressed: () => _copy(context),
-            ),
-            const SizedBox(height: 12),
-            AppButton(
-              label: 'Done',
-              style: AppButtonStyle.outlined,
-              onPressed: () => Navigator.of(context).pop(),
+            const SizedBox(height: 20),
+            FadeSlideIn(
+              delay: const Duration(milliseconds: 150),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text('${account.name} can now sign in.',
+                      style: theme.textTheme.titleLarge,
+                      textAlign: TextAlign.center),
+                  const SizedBox(height: 8),
+                  Text(
+                    'The password is shown only now and is not stored. Copy it and share it securely.',
+                    style: theme.textTheme.bodyMedium,
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 24),
+                  Card(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 16, 16, 2),
+                      child: Column(
+                        children: [
+                          row(Icons.mail_outline, 'Email', account.email),
+                          row(Icons.lock_outline, 'Temporary password',
+                              account.password),
+                          row(Icons.apartment_outlined, 'Department',
+                              account.departmentName),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+                  AppButton(
+                    label: 'Copy credentials',
+                    icon: Icons.copy_outlined,
+                    onPressed: () => _copy(context),
+                  ),
+                  const SizedBox(height: 12),
+                  AppButton(
+                    label: 'Done',
+                    style: AppButtonStyle.outlined,
+                    onPressed: () => Navigator.of(context).pop(),
+                  ),
+                ],
+              ),
             ),
           ],
         ),

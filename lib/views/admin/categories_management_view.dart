@@ -4,8 +4,10 @@ import 'package:provider/provider.dart';
 import '../../core/utils/responsive.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/error_state.dart';
+import '../../core/theme/app_colors.dart';
+import '../../core/widgets/fade_slide_in.dart';
 import '../../core/widgets/label_badge.dart';
-import '../../core/widgets/loading_indicator.dart';
+import '../../core/widgets/skeleton.dart';
 import '../../data/repositories/category_admin_repository.dart';
 import '../../models/complaint_category.dart';
 import '../../viewmodels/category_management_viewmodel.dart';
@@ -64,7 +66,10 @@ class _CategoriesScaffoldState extends State<_CategoriesScaffold> {
 
     final Widget body;
     if (vm.status == ManagementStatus.loading) {
-      body = const LoadingIndicator();
+      body = const SingleChildScrollView(
+        padding: EdgeInsets.only(top: 16),
+        child: SkeletonList(count: 4),
+      );
     } else if (vm.status == ManagementStatus.error) {
       body = ErrorState(
         message: vm.errorMessage ?? 'Something went wrong.',
@@ -88,10 +93,14 @@ class _CategoriesScaffoldState extends State<_CategoriesScaffold> {
           final category = vm.categories[index];
           return ResponsiveCenter(
             maxWidth: 720,
-            child: _CategoryCard(
-              category: category,
-              departmentName: ref.departmentName(category.defaultDepartmentId),
-              onTap: () => _openForm(category),
+            child: FadeSlideIn(
+              delay: Duration(milliseconds: 40 * (index > 6 ? 6 : index)),
+              child: _CategoryCard(
+                category: category,
+                departmentName:
+                    ref.departmentName(category.defaultDepartmentId),
+                onTap: () => _openForm(category),
+              ),
             ),
           );
         },
@@ -132,6 +141,17 @@ class _CategoryCard extends StatelessWidget {
           padding: const EdgeInsets.all(16),
           child: Row(
             children: [
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: AppColors.secondary,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: const Icon(Icons.category_outlined,
+                    color: AppColors.accent),
+              ),
+              const SizedBox(width: 14),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -140,9 +160,9 @@ class _CategoryCard extends StatelessWidget {
                         style: theme.textTheme.titleMedium,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: 2),
                     Text('Default: $departmentName',
-                        style: theme.textTheme.bodyMedium,
+                        style: theme.textTheme.bodySmall,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis),
                   ],
@@ -151,7 +171,9 @@ class _CategoryCard extends StatelessWidget {
               if (!category.isActive) ...[
                 const SizedBox(width: 12),
                 const LabelBadge(label: 'Inactive'),
-              ],
+              ] else
+                const Icon(Icons.chevron_right,
+                    color: AppColors.textSecondary),
             ],
           ),
         ),

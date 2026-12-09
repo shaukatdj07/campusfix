@@ -12,8 +12,7 @@ import '../student/complaint_details_view.dart';
 import 'widgets/admin_actions_panel.dart';
 import 'widgets/duplicate_panel.dart';
 
-/// The shared details screen with the admin's priority row, review actions,
-/// duplicate tools and delete.
+
 class AdminComplaintReviewView extends StatelessWidget {
   const AdminComplaintReviewView({super.key, required this.complaintId});
 

@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../../core/utils/date_formatter.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_dialog.dart';
+import '../../../core/widgets/form_section.dart';
 import '../../../models/complaint.dart';
 import '../../../viewmodels/duplicate_viewmodel.dart';
 import 'duplicate_compare.dart';
@@ -200,18 +201,10 @@ class _PanelCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(title, style: Theme.of(context).textTheme.titleMedium),
-            const SizedBox(height: 8),
-            ...children,
-          ],
-        ),
-      ),
+    return FormSection(
+      icon: Icons.content_copy_outlined,
+      title: title,
+      children: children,
     );
   }
 }

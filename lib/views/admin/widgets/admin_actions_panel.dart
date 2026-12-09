@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_dropdown_field.dart';
+import '../../../core/widgets/form_section.dart';
 import '../../../core/widgets/reason_sheet.dart';
 import '../../../models/complaint.dart';
 import '../../../models/complaint_priority.dart';
@@ -87,28 +88,19 @@ class _AdminActionsPanelState extends State<AdminActionsPanel> {
     final departmentName = department == null ? '' : ref.departmentName(department);
 
     if (c.parentComplaintId != null) {
-      return Card(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('Admin actions', style: theme.textTheme.titleMedium),
-              const SizedBox(height: 8),
-              Text(
-                'This report follows ticket ${c.parentComplaintId}. Change its status, priority or department on the main ticket.',
-                style: theme.textTheme.bodyMedium,
-              ),
-            ],
+      return FormSection(
+        icon: Icons.admin_panel_settings_outlined,
+        title: 'Admin actions',
+        children: [
+          Text(
+            'This report follows ticket ${c.parentComplaintId}. Change its status, priority or department on the main ticket.',
+            style: theme.textTheme.bodyMedium,
           ),
-        ),
+        ],
       );
     }
 
-    final children = <Widget>[
-      Text('Admin actions', style: theme.textTheme.titleMedium),
-      const SizedBox(height: 16),
-    ];
+    final children = <Widget>[];
 
     if (ComplaintWorkflow.canChangePriority(c.status)) {
       children.addAll([
@@ -236,14 +228,10 @@ class _AdminActionsPanelState extends State<AdminActionsPanel> {
             style: theme.textTheme.bodyMedium));
     }
 
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: children,
-        ),
-      ),
+    return FormSection(
+      icon: Icons.admin_panel_settings_outlined,
+      title: 'Admin actions',
+      children: children,
     );
   }
 }
