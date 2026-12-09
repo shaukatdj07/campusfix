@@ -11,7 +11,6 @@ class BarItem {
   final int value;
 }
 
-/// Horizontal bars with a label and a value on each row.
 class BarList extends StatelessWidget {
   const BarList({super.key, required this.items});
 

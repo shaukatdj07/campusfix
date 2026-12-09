@@ -6,8 +6,7 @@ import '../../core/widgets/app_dialog.dart';
 import '../../models/complaint.dart';
 import '../../viewmodels/complaint_deletion_viewmodel.dart';
 
-/// Delete button for the details screen. Shows nothing when the current user
-/// may not delete this complaint, except an admin is told why.
+
 class DeleteComplaintCard extends StatelessWidget {
   const DeleteComplaintCard({super.key, required this.complaint});
 
@@ -22,7 +21,7 @@ class DeleteComplaintCard extends StatelessWidget {
       context: context,
       title: 'Delete this complaint?',
       message: vm.asAdmin
-          ? '${complaint.id} will be removed with its timeline and photos. This cannot be undone.'
+          ? '${complaint.id} will be removed with its timeline and photos. This cannot be undone.${complaint.linkedComplaintIds.isEmpty ? '' : ' Its ${complaint.linkedComplaintIds.length} combined ${complaint.linkedComplaintIds.length == 1 ? 'report' : 'reports'} will be separated and handled on their own.'}'
           : 'Your report ${complaint.id} will be removed with its timeline and photos. This cannot be undone.',
       actions: const [
         AppDialogAction(label: 'Cancel', value: false),
@@ -43,13 +42,7 @@ class DeleteComplaintCard extends StatelessWidget {
     final theme = Theme.of(context);
     final vm = context.watch<ComplaintDeletionViewModel>();
 
-    if (!vm.canDelete(complaint)) {
-      if (!vm.asAdmin) return const SizedBox.shrink();
-      return Text(
-        'This ticket has combined reports. Separate them before deleting it.',
-        style: theme.textTheme.bodyMedium,
-      );
-    }
+    if (!vm.canDelete(complaint)) return const SizedBox.shrink();
 
     return Card(
       child: Padding(
@@ -61,7 +54,7 @@ class DeleteComplaintCard extends StatelessWidget {
             const SizedBox(height: 4),
             Text(
               vm.asAdmin
-                  ? 'Permanently removes this complaint, its timeline and its photos.'
+                  ? 'Permanently removes this complaint, its timeline and its photos, whatever its status.'
                   : 'You can delete your report until an administrator starts reviewing it.',
               style: theme.textTheme.bodyMedium,
             ),
@@ -69,7 +62,7 @@ class DeleteComplaintCard extends StatelessWidget {
             AppButton(
               label: 'Delete complaint',
               icon: Icons.delete_outline,
-              style: AppButtonStyle.outlined,
+              style: AppButtonStyle.danger,
               isLoading: vm.isBusy,
               onPressed: vm.isBusy ? null : () => _delete(context),
             ),

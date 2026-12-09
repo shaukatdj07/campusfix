@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../theme/app_colors.dart';
 import '../utils/responsive.dart';
 import 'app_button.dart';
 
@@ -31,10 +32,18 @@ class EmptyState extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 48, color: theme.colorScheme.onSurface),
-          const SizedBox(height: 16),
+          Container(
+            width: 88,
+            height: 88,
+            decoration: const BoxDecoration(
+              color: AppColors.secondary,
+              shape: BoxShape.circle,
+            ),
+            child: Icon(icon, size: 40, color: AppColors.accent),
+          ),
+          const SizedBox(height: 20),
           Text(title,
-              style: theme.textTheme.titleMedium, textAlign: TextAlign.center),
+              style: theme.textTheme.titleLarge, textAlign: TextAlign.center),
           const SizedBox(height: 8),
           Text(message,
               style: theme.textTheme.bodyMedium, textAlign: TextAlign.center),

@@ -42,11 +42,10 @@ abstract final class ComplaintWorkflow {
       recheckCount < AppConfig.maxRechecks;
 
   // Deleting. A student may delete their own report only while it is Pending
-  // and not combined with another. An admin may delete any ticket that has no
-  // combined reports left.
+  // and not combined with another. An admin may delete any ticket, whatever
+  // its status or links.
   static bool canStudentDelete(ComplaintStatus s, {required bool isLinked}) =>
       s == ComplaintStatus.pending && !isLinked;
 
-  static bool canAdminDelete({required bool hasCombinedReports}) =>
-      true;
+  static bool canAdminDelete() => true;
 }

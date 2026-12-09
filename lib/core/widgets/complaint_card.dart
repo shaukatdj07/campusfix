@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../models/complaint.dart';
+import '../theme/app_colors.dart';
 import '../utils/date_formatter.dart';
 import 'label_badge.dart';
 import 'priority_indicator.dart';
@@ -34,7 +35,7 @@ class ComplaintCard extends StatelessWidget {
     final meta = [
       if (categoryName != null && categoryName!.isNotEmpty) categoryName!,
       DateFormatter.shortDate(complaint.createdAt),
-    ].join(' | ');
+    ].join('  |  ');
 
     return Card(
       clipBehavior: Clip.antiAlias,
@@ -50,7 +51,10 @@ class ComplaintCard extends StatelessWidget {
                   Expanded(
                     child: Text(
                       complaint.id,
-                      style: theme.textTheme.bodyMedium,
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        letterSpacing: 0.4,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
@@ -58,7 +62,7 @@ class ComplaintCard extends StatelessWidget {
                   StatusBadge(status: complaint.status),
                 ],
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 10),
               Text(
                 complaint.title,
                 style: theme.textTheme.titleMedium,
@@ -66,20 +70,15 @@ class ComplaintCard extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
               ),
               if (location.isNotEmpty) ...[
-                const SizedBox(height: 4),
-                Text(location,
-                    style: theme.textTheme.bodyMedium,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis),
+                const SizedBox(height: 8),
+                _InfoLine(icon: Icons.place_outlined, text: location),
               ],
-              const SizedBox(height: 4),
+              const SizedBox(height: 6),
               Row(
                 children: [
                   Expanded(
-                    child: Text(meta,
-                        style: theme.textTheme.bodyMedium,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis),
+                    child: _InfoLine(
+                        icon: Icons.calendar_today_outlined, text: meta),
                   ),
                   if (showPriority) ...[
                     const SizedBox(width: 12),
@@ -88,7 +87,7 @@ class ComplaintCard extends StatelessWidget {
                 ],
               ),
               if (labels.isNotEmpty) ...[
-                const SizedBox(height: 8),
+                const SizedBox(height: 10),
                 Wrap(
                   spacing: 8,
                   runSpacing: 8,
@@ -99,6 +98,31 @@ class ComplaintCard extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _InfoLine extends StatelessWidget {
+  const _InfoLine({required this.icon, required this.text});
+
+  final IconData icon;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Icon(icon, size: 15, color: AppColors.textSecondary),
+        const SizedBox(width: 6),
+        Expanded(
+          child: Text(
+            text,
+            style: Theme.of(context).textTheme.bodySmall,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+      ],
     );
   }
 }

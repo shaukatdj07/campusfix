@@ -1,8 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../theme/app_colors.dart';
-import '../theme/app_theme.dart';
-
 class AppDialogAction<T> {
   const AppDialogAction({
     required this.label,
@@ -15,8 +12,6 @@ class AppDialogAction<T> {
   final bool isPrimary;
 }
 
-/// Flat dialog that follows the app style. Returns the chosen action value,
-/// or null if dismissed.
 Future<T?> showAppDialog<T>({
   required BuildContext context,
   required String title,
@@ -30,16 +25,9 @@ Future<T?> showAppDialog<T>({
     builder: (dialogContext) {
       final theme = Theme.of(dialogContext);
       return AlertDialog(
-        backgroundColor: AppColors.surface,
-        surfaceTintColor: Colors.transparent,
-        shadowColor: Colors.transparent,
-        elevation: 0,
-        shape: const RoundedRectangleBorder(
-          borderRadius: AppTheme.borderRadius,
-          side: BorderSide(color: AppColors.border),
-        ),
         title: Text(title, style: theme.textTheme.titleLarge),
         content: Text(message, style: theme.textTheme.bodyMedium),
+        actionsPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
         actions: [
           for (final action in actions)
             action.isPrimary

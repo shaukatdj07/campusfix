@@ -8,8 +8,6 @@ import '../../models/user_model.dart';
 import '../../viewmodels/auth_viewmodel.dart';
 import '../../viewmodels/reference_data_viewmodel.dart';
 
-/// Temporary landing screen that proves role routing and reference data work.
-/// Replaced by the student, admin and staff dashboards in later features.
 class RoleLandingView extends StatefulWidget {
   const RoleLandingView({super.key, required this.user});
 

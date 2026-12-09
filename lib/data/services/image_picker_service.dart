@@ -11,7 +11,6 @@ class ImagePickException implements Exception {
   String toString() => message;
 }
 
-/// Wraps image_picker. Images are downscaled and compressed at pick time.
 class ImagePickerService {
   ImagePickerService({ImagePicker? picker}) : _picker = picker ?? ImagePicker();
 

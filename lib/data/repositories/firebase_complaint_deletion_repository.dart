@@ -47,15 +47,14 @@ class FirebaseComplaintDeletionRepository
         // Check the stored state, which may have changed since the screen loaded.
         final status = ComplaintStatus.fromValue(data['status'] as String?);
         final parentId = data['parentComplaintId'] as String?;
-        final hasCombined =
-            ((data['linkedComplaintIds'] as List?) ?? const []).isNotEmpty;
+        final linkedIds = List<String>.from(
+            (data['linkedComplaintIds'] as List?) ?? const []);
 
-       if (!asAdmin && hasCombined) {
-  throw const ComplaintException(
-    'This ticket has combined reports and cannot be deleted by a student.',
-  );
-}
         if (!asAdmin) {
+          if (linkedIds.isNotEmpty) {
+            throw const ComplaintException(
+                'A report that is combined with others cannot be deleted.');
+          }
           if (status != ComplaintStatus.pending) {
             throw const ComplaintException(
                 'This complaint can no longer be deleted because it is already being handled.');
@@ -70,6 +69,19 @@ class FirebaseComplaintDeletionRepository
         DocumentSnapshot<Map<String, dynamic>>? parentSnap;
         if (parentId != null) parentSnap = await tx.get(_complaints.doc(parentId));
 
+        // A deleted main ticket frees its duplicate reports, which then carry
+        // on as separate complaints (an admin only).
+        final children = <DocumentSnapshot<Map<String, dynamic>>>[];
+        if (asAdmin) {
+          for (final id in linkedIds) {
+            final childSnap = await tx.get(_complaints.doc(id));
+            if (childSnap.exists &&
+                childSnap.data()?['parentComplaintId'] == complaint.id) {
+              children.add(childSnap);
+            }
+          }
+        }
+
         for (final doc in historySnap.docs) {
           tx.delete(doc.reference);
         }
@@ -78,6 +90,21 @@ class FirebaseComplaintDeletionRepository
               _firestore.collection(FirestorePaths.feedback).doc(complaint.id));
         }
         tx.delete(complaintRef);
+
+        for (final child in children) {
+          final childStatus =
+              ComplaintStatus.fromValue(child.data()?['status'] as String?);
+          tx.update(child.reference, {'parentComplaintId': FieldValue.delete()});
+          tx.set(_history.doc(), {
+            'complaintId': child.id,
+            'previousStatus': childStatus.label,
+            'newStatus': childStatus.label,
+            'updatedBy': actorId,
+            'remarks':
+                'Main ticket ${complaint.id} was deleted. This report is now handled on its own.',
+            'timestamp': FieldValue.serverTimestamp(),
+          });
+        }
 
         final parent = parentSnap?.data();
         if (parentSnap != null && parentSnap.exists && parent != null) {

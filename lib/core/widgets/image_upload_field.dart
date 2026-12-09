@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 
 import '../../models/photo_source.dart';
 import '../theme/app_colors.dart';
-import '../theme/app_theme.dart';
 
 /// Photo thumbnails with an add tile. The parent owns the list of paths.
 class ImageUploadField extends StatelessWidget {
@@ -32,12 +31,6 @@ class ImageUploadField extends StatelessWidget {
   Future<void> _chooseSource(BuildContext context) async {
     final source = await showModalBottomSheet<PhotoSource>(
       context: context,
-      backgroundColor: AppColors.surface,
-      elevation: 0,
-      shape: const RoundedRectangleBorder(
-        borderRadius:
-            BorderRadius.vertical(top: Radius.circular(AppTheme.radius)),
-      ),
       builder: (sheetContext) => SafeArea(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -111,7 +104,7 @@ class _Thumbnail extends StatelessWidget {
         children: [
           Positioned.fill(
             child: ClipRRect(
-              borderRadius: AppTheme.borderRadius,
+              borderRadius: BorderRadius.circular(16),
               child: Image.file(
                 File(path),
                 fit: BoxFit.cover,
@@ -124,17 +117,17 @@ class _Thumbnail extends StatelessWidget {
             ),
           ),
           Positioned(
-            top: 0,
-            right: 0,
+            top: 4,
+            right: 4,
             child: Material(
-              color: AppColors.textPrimary,
-              borderRadius: AppTheme.borderRadius,
+              color: const Color(0x99000000),
+              shape: const CircleBorder(),
               child: InkWell(
+                customBorder: const CircleBorder(),
                 onTap: onRemove,
                 child: const Padding(
-                  padding: EdgeInsets.all(8),
-                  child:
-                      Icon(Icons.close, size: 16, color: AppColors.surface),
+                  padding: EdgeInsets.all(6),
+                  child: Icon(Icons.close, size: 14, color: Colors.white),
                 ),
               ),
             ),
@@ -153,19 +146,35 @@ class _AddTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const size = ImageUploadField._tile;
-    return InkWell(
-      onTap: onTap,
-      borderRadius: AppTheme.borderRadius,
-      child: Container(
-        width: size,
-        height: size,
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: AppTheme.borderRadius,
-          border: Border.all(color: AppColors.border),
+    return Material(
+      color: AppColors.secondary,
+      borderRadius: BorderRadius.circular(16),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(16),
+        child: Container(
+          width: size,
+          height: size,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: AppColors.accentLight, width: 1.4),
+          ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Icon(Icons.add_a_photo_outlined,
+                  color: AppColors.accent, size: 24),
+              const SizedBox(height: 4),
+              Text(
+                'Add',
+                style: Theme.of(context)
+                    .textTheme
+                    .labelMedium
+                    ?.copyWith(color: AppColors.accent),
+              ),
+            ],
+          ),
         ),
-        child: const Icon(Icons.add_a_photo_outlined,
-            color: AppColors.textSecondary),
       ),
     );
   }

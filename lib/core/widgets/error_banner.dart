@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
-import '../theme/app_theme.dart';
 
 class ErrorBanner extends StatelessWidget {
   const ErrorBanner({super.key, required this.message});
@@ -12,11 +11,11 @@ class ErrorBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: AppTheme.borderRadius,
-        border: Border.all(color: AppColors.error),
+        color: AppColors.errorSoft,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: const Color(0xFFF3C4C4)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -28,8 +27,8 @@ class ErrorBanner extends StatelessWidget {
               message,
               style: Theme.of(context)
                   .textTheme
-                  .bodyMedium
-                  ?.copyWith(color: AppColors.error),
+                  .bodyLarge
+                  ?.copyWith(color: const Color(0xFF8E2A2A)),
             ),
           ),
         ],
