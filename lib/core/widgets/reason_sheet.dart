@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../theme/app_colors.dart';
-import '../theme/app_theme.dart';
 import 'app_button.dart';
 import 'app_text_field.dart';
 
@@ -17,12 +15,6 @@ Future<String?> showReasonSheet(
   return showModalBottomSheet<String>(
     context: context,
     isScrollControlled: true,
-    backgroundColor: AppColors.surface,
-    elevation: 0,
-    shape: const RoundedRectangleBorder(
-      borderRadius:
-          BorderRadius.vertical(top: Radius.circular(AppTheme.radius)),
-    ),
     builder: (_) => _ReasonSheet(
       title: title,
       message: message,

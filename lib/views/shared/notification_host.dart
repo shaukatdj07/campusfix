@@ -3,15 +3,14 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/theme/app_colors.dart';
 import '../../data/services/notification_service.dart';
 import '../../models/user_model.dart';
 import '../admin/admin_complaint_review_view.dart';
 import '../staff/staff_complaint_view.dart';
 import '../student/student_complaint_view.dart';
 
-/// Wraps the signed-in area. Registers the device for push, shows a banner
-/// when a message arrives while the app is open, and opens the complaint when
-/// a notification is tapped.
+
 class NotificationHost extends StatefulWidget {
   const NotificationHost({super.key, required this.user, required this.child});
 
@@ -62,16 +61,28 @@ class _NotificationHostState extends State<NotificationHost> {
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(
         duration: const Duration(seconds: 6),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
+        content: Row(
           children: [
-            Text(message.title,
-                style: theme.textTheme.titleMedium
-                    ?.copyWith(color: theme.colorScheme.surface)),
-            if (message.body.isNotEmpty)
-              Text(message.body,
-                  maxLines: 2, overflow: TextOverflow.ellipsis),
+            const Icon(Icons.notifications_active_outlined,
+                color: AppColors.accentLight),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(message.title,
+                      style: theme.textTheme.titleMedium
+                          ?.copyWith(color: AppColors.onNavy)),
+                  if (message.body.isNotEmpty)
+                    Text(message.body,
+                        style: theme.textTheme.bodySmall
+                            ?.copyWith(color: AppColors.onNavyMuted),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis),
+                ],
+              ),
+            ),
           ],
         ),
         action: id == null

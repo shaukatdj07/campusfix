@@ -8,6 +8,7 @@ class AppTextField extends StatefulWidget {
     this.validator,
     this.keyboardType,
     this.textInputAction,
+    this.prefixIcon,
     this.obscureText = false,
     this.maxLines = 1,
     this.enabled = true,
@@ -20,6 +21,7 @@ class AppTextField extends StatefulWidget {
   final String? Function(String?)? validator;
   final TextInputType? keyboardType;
   final TextInputAction? textInputAction;
+  final IconData? prefixIcon;
   final bool obscureText;
   final int maxLines;
   final bool enabled;
@@ -45,8 +47,11 @@ class _AppTextFieldState extends State<AppTextField> {
       enabled: widget.enabled,
       onChanged: widget.onChanged,
       onFieldSubmitted: widget.onFieldSubmitted,
+      style: Theme.of(context).textTheme.bodyLarge,
       decoration: InputDecoration(
         labelText: widget.label,
+        prefixIcon:
+            widget.prefixIcon == null ? null : Icon(widget.prefixIcon, size: 22),
         suffixIcon: widget.obscureText
             ? IconButton(
                 tooltip: _hidden ? 'Show password' : 'Hide password',

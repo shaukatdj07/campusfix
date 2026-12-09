@@ -2,8 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
 
-/// Five stars. Pass [onChanged] to let the user choose, or leave it null to
-/// only show a rating.
+
 class StarRating extends StatelessWidget {
   const StarRating({
     super.key,

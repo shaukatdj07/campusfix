@@ -11,7 +11,7 @@ class ErrorState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return EmptyState(
-      icon: Icons.error_outline,
+      icon: Icons.cloud_off_outlined,
       title: 'Something went wrong',
       message: message,
       actionLabel: onRetry == null ? null : 'Try again',

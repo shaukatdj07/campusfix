@@ -21,8 +21,7 @@ class ComplaintDeletionViewModel extends ChangeNotifier {
   bool get isBusy => _isBusy;
 
   bool canDelete(Complaint c) => asAdmin
-      ? ComplaintWorkflow.canAdminDelete(
-          hasCombinedReports: c.linkedComplaintIds.isNotEmpty)
+      ? ComplaintWorkflow.canAdminDelete()
       : ComplaintWorkflow.canStudentDelete(c.status, isLinked: c.isLinked);
 
   /// Returns null on success or a message to show.
