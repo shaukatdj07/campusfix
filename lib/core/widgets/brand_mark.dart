@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../theme/app_colors.dart';
 
 class BrandMark extends StatelessWidget {
@@ -11,29 +12,23 @@ class BrandMark extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final tile = large ? 112.0 : 72.0;
-    final radius = tile * 0.24;
 
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-       Container(
-          padding: const EdgeInsets.all(3),
-          decoration: BoxDecoration(
-            color: AppColors.background,
-            borderRadius: BorderRadius.circular(radius + 4),
-          ),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(tile * 0.24),
-            child: Image.asset(
-              'assets/icon/app_icon_foreground.png',
+        ClipRRect(
+          borderRadius: BorderRadius.circular(tile * 0.24),
+          child: Image.asset(
+            'assets/icon/app_icon_foreground.png',
+            width: tile,
+            height: tile,
+            fit: BoxFit.cover,
+            errorBuilder: (_, _, _) => Container(
               width: tile,
               height: tile,
-              fit: BoxFit.cover,
-              errorBuilder: (_, __, ___) => Container(
-                width: tile,
-                height: tile,
-                color: AppColors.onNavySubtle,
-              ),
+              color: AppColors.onNavySubtle,
+              child: Icon(Icons.account_balance,
+                  size: tile * 0.5, color: AppColors.onNavy),
             ),
           ),
         ),
