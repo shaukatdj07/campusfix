@@ -6,6 +6,7 @@ import 'brand_mark.dart';
 import 'fade_slide_in.dart';
 import 'light_status_bar.dart';
 
+
 class AuthScaffold extends StatelessWidget {
   const AuthScaffold({
     super.key,
