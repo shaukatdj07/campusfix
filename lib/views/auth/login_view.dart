@@ -7,6 +7,8 @@ import '../../core/widgets/app_button.dart';
 import '../../core/widgets/app_text_field.dart';
 import '../../core/widgets/auth_scaffold.dart';
 import '../../core/widgets/error_banner.dart';
+import '../../core/widgets/role_selector.dart';
+import '../../models/user_model.dart';
 import '../../viewmodels/auth_viewmodel.dart';
 
 class LoginView extends StatefulWidget {
@@ -20,6 +22,7 @@ class _LoginViewState extends State<LoginView> {
   final _formKey = GlobalKey<FormState>();
   final _email = TextEditingController();
   final _password = TextEditingController();
+  UserRole _role = UserRole.student;
 
   @override
   void dispose() {
@@ -28,13 +31,25 @@ class _LoginViewState extends State<LoginView> {
     super.dispose();
   }
 
+  void _selectRole(UserRole role) {
+    if (role == _role) return;
+    context.read<AuthViewModel>().clearError();
+    _email.clear();
+    _password.clear();
+    _formKey.currentState?.reset();
+    setState(() => _role = role);
+  }
+
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
     FocusScope.of(context).unfocus();
     await context
         .read<AuthViewModel>()
-        .signIn(email: _email.text, password: _password.text);
-    // On success AuthGate swaps this screen for the role area.
+        .signIn(
+          email: _email.text,
+          password: _password.text,
+          expectedRole: _role,
+        );
   }
 
   void _open(String route) {
@@ -57,6 +72,12 @@ class _LoginViewState extends State<LoginView> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            RoleSelector(
+              selected: _role,
+              onChanged: _selectRole,
+              enabled: !vm.isBusy,
+            ),
+            const SizedBox(height: 20),
             AnimatedSize(
               duration: const Duration(milliseconds: 220),
               curve: Curves.easeOut,
@@ -103,16 +124,29 @@ class _LoginViewState extends State<LoginView> {
               onPressed: _submit,
             ),
             const SizedBox(height: 20),
-            Wrap(
-              alignment: WrapAlignment.center,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                Text('New to CampusFix?', style: theme.textTheme.bodyMedium),
-                TextButton(
-                  onPressed: vm.isBusy ? null : () => _open(AppRoutes.signUp),
-                  child: const Text('Create account'),
-                ),
-              ],
+            AnimatedSwitcher(
+              duration: const Duration(milliseconds: 200),
+              child: _role == UserRole.student
+                  ? Wrap(
+                      key: const ValueKey('register'),
+                      alignment: WrapAlignment.center,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        Text('New to CampusFix?',
+                            style: theme.textTheme.bodyMedium),
+                        TextButton(
+                          onPressed:
+                              vm.isBusy ? null : () => _open(AppRoutes.signUp),
+                          child: const Text('Create account'),
+                        ),
+                      ],
+                    )
+                  : Text(
+                      'Your account is created by an administrator.',
+                      key: const ValueKey('note'),
+                      style: theme.textTheme.bodySmall,
+                      textAlign: TextAlign.center,
+                    ),
             ),
           ],
         ),

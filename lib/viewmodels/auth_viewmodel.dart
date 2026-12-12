@@ -9,6 +9,9 @@ enum AuthStatus { unknown, unauthenticated, authenticated, error }
 class AuthViewModel extends ChangeNotifier {
   AuthViewModel(this._repository, [this._notifications]);
 
+  static const String _signInFailed =
+      '${AuthMessages.invalidCredentials} Check that the sign in type above matches your account.';
+
   final AuthRepository _repository;
   final NotificationService? _notifications;
 
@@ -42,12 +45,37 @@ class AuthViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<bool> signIn({required String email, required String password}) {
+  /// Signs in. When [expectedRole] is given (the tab chosen on the sign in
+  /// screen), an account of another role is signed out again and refused with
+  /// the same message as a wrong password, so a student cannot enter through
+  /// the Admin tab and the message never reveals what an account is.
+  Future<bool> signIn({
+    required String email,
+    required String password,
+    UserRole? expectedRole,
+  }) {
     return _run(() async {
-      _user = await _repository.signIn(
-        email: email.trim().toLowerCase(),
-        password: password,
-      );
+      final UserModel user;
+      try {
+        user = await _repository.signIn(
+          email: email.trim().toLowerCase(),
+          password: password,
+        );
+      } on AuthException catch (e) {
+        // A wrong password and a wrong sign in type give the same message, so
+        // nobody can learn from it whether an account exists or what it is.
+        if (expectedRole != null &&
+            e.message == AuthMessages.invalidCredentials) {
+          throw const AuthException(_signInFailed);
+        }
+        rethrow;
+      }
+
+      if (expectedRole != null && user.role != expectedRole) {
+        await _repository.signOut();
+        throw const AuthException(_signInFailed);
+      }
+      _user = user;
       _status = AuthStatus.authenticated;
     });
   }

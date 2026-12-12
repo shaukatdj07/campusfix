@@ -11,6 +11,12 @@ enum UserRole {
         UserRole.staff => 'Department Staff',
       };
 
+  String get shortLabel => switch (this) {
+        UserRole.student => 'Student',
+        UserRole.admin => 'Admin',
+        UserRole.staff => 'Staff',
+      };
+
   static UserRole fromValue(String? value) {
     for (final role in UserRole.values) {
       if (role.name == value) return role;
