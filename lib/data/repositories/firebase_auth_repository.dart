@@ -155,7 +155,7 @@ class FirebaseAuthRepository implements AuthRepository {
       case 'user-not-found':
       case 'wrong-password':
       case 'invalid-credential':
-        return 'Incorrect email or password.';
+        return AuthMessages.invalidCredentials;
       case 'email-already-in-use':
         return 'An account already exists for this email.';
       case 'weak-password':

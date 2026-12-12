@@ -8,8 +8,11 @@ class AuthException implements Exception {
   String toString() => message;
 }
 
+abstract final class AuthMessages {
+  static const String invalidCredentials = 'Incorrect email or password.';
+}
+
 abstract class AuthRepository {
-  /// Returns the signed-in user's profile, or null when signed out.
   Future<UserModel?> getCurrentUser();
 
   Future<UserModel> signIn({required String email, required String password});
