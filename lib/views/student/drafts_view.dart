@@ -92,7 +92,7 @@ class DraftsView extends StatelessWidget {
       body = ListView.separated(
         padding: const EdgeInsets.only(top: 8, bottom: 24),
         itemCount: vm.drafts.length,
-        separatorBuilder: (_, __) => const SizedBox(height: 12),
+        separatorBuilder: (_, _) => const SizedBox(height: 12),
         itemBuilder: (context, index) {
           final draft = vm.drafts[index];
           return ResponsiveCenter(
