@@ -99,8 +99,7 @@ database-debug.log
 pubsub-debug.log
 emulator-data/
 firebase-export-*/
-
-firebase.json
 firestore.rules
 functions/
 rules-tests/
+storage.rules
