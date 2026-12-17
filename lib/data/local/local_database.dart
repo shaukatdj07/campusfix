@@ -1,8 +1,6 @@
 import 'package:path/path.dart' as p;
 import 'package:sqflite/sqflite.dart';
 
-/// Owns the SQLite connection. Feature repositories (drafts, session cache)
-/// receive this class and run their own queries.
 class LocalDatabase {
   static const String _fileName = 'campusfix.db';
   static const int _version = 2;

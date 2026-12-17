@@ -109,7 +109,7 @@ class _Thumbnail extends StatelessWidget {
                 File(path),
                 fit: BoxFit.cover,
                 cacheWidth: 264,
-                errorBuilder: (_, __, ___) => Container(
+                errorBuilder: (_, _, _) => Container(
                   color: AppColors.secondary,
                   child: const Icon(Icons.broken_image_outlined),
                 ),
