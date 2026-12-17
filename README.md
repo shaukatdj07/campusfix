@@ -88,8 +88,8 @@ Android and iOS from one Flutter codebase. Backend: Firebase (Authentication, Cl
 
 ### Admin
 
-| Dashboard | Review and actions | Duplication |
-|:---:|:---:|:---:|
+|                            Dashboard                            |                      Review and actions                      |
+|:---------------------------------------------------------------:|:------------------------------------------------------------:|
 | <img src="docs/screenshots/20-admin-dashboard.png" width="220"> | <img src="docs/screenshots/21-admin-review.png" width="220"> 
 
 | Analytics | Manage | Categories |
@@ -108,7 +108,7 @@ Android and iOS from one Flutter codebase. Backend: Firebase (Authentication, Cl
 
 ### Notifications
 
-| In-app banner |
+| Notification |
 |:---:|
 | <img src="docs/screenshots/40-notification-banner.jpg" width="220"> |
 
