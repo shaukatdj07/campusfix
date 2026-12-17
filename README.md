@@ -4,6 +4,8 @@
 
 Students report campus problems (a broken fan, no water, a dead network point) with a photo and a map pin. Admins verify, prioritise and route each report to the right department. Department staff do the work and record progress. Everyone sees the same live timeline, from "submitted" to "resolved", and the student rates the result.
 
+
+
 <p align="center">
   <img src="docs/screenshots/10-student-home.png" width="200" alt="Student home">
   <img src="docs/screenshots/20-admin-dashboard.png" width="200" alt="Admin dashboard">
@@ -32,8 +34,8 @@ Students report campus problems (a broken fan, no water, a dead network point) w
 16. [Build and release](#16-build-and-release)
 17. [Troubleshooting](#17-troubleshooting)
 18. [Known limitations](#18-known-limitations)
-19. [Contributing](#21-contributing)
-20. [Author](#22-author)
+19. [Contributing](#19-contributing)
+20. [Author](#20-author)
 
 ---
 
@@ -59,8 +61,6 @@ Android and iOS from one Flutter codebase. Backend: Firebase (Authentication, Cl
 ---
 
 ## 2. Screenshots
-
-> Replace the files in `docs/screenshots/` with your own screenshots, keeping the same file names. See [the appendix](#23-appendix-taking-the-screenshots) for the full list and a quick way to capture them.
 
 ### Everyone
 
@@ -88,7 +88,7 @@ Android and iOS from one Flutter codebase. Backend: Firebase (Authentication, Cl
 
 ### Admin
 
-| Dashboard | Review and actions |
+| Dashboard | Review and actions | Duplication |
 |:---:|:---:|:---:|
 | <img src="docs/screenshots/20-admin-dashboard.png" width="220"> | <img src="docs/screenshots/21-admin-review.png" width="220"> 
 
@@ -197,7 +197,6 @@ Priority is set by the admin: Low, Medium, High or Critical. A ticket is **overd
 | Medium | 72 hours |
 | Low | 120 hours |
 
-The targets live in `lib/models/sla_policy.dart`.
 
 ### Duplicates
 
@@ -286,6 +285,7 @@ Firebase / SQLite implementation  ->  Firestore, Storage, Auth, FCM, sqflite, No
 
 ```
 lib/
+  app.dart
   main.dart                  app start, providers, theme
   core/
     constants/               config, routes, Firestore paths
@@ -428,7 +428,7 @@ Highlights:
 - An admin can create staff profiles but never another admin from the app. Users can change only their notification tokens.
 - Sign up requires the profile email to equal the signed in account's email and to be on the university domain.
 
-The full access table, the weaknesses found and fixed, and the remaining risks (for example: email addresses are not verified) are in [`docs/SECURITY_AUDIT.md`](docs/SECURITY_AUDIT.md).
+The full access table, the weaknesses found and fixed.
 
 ---
 
@@ -651,7 +651,7 @@ They cover sign up, student isolation, admin and staff status moves, feedback an
 
 ### Manual tests
 
-[`docs/TEST_PLAN.md`](docs/TEST_PLAN.md) lists about 50 manual cases with expected results and columns to record the result and date. Test on a real Android phone and a real iPhone: camera, maps, notifications and offline behaviour behave differently on emulators.
+The app has about 50 manual cases with expected results and columns to record the result and date. Test on a real Android phone and a real iPhone: camera, maps, notifications and offline behaviour behave differently on emulators.
 
 ---
 
@@ -719,7 +719,8 @@ Before releasing:
   - `docs: add screenshots to the README`
 
 ---
-
 ## 20. Author
 
-Built by **Shaukat Ullah**.
+Built by **[Shaukat Ullah](https://github.com/shaukatdj07)**.
+
+If you find this project useful, please give it a ⭐.
