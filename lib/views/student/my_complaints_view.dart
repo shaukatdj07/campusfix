@@ -158,7 +158,7 @@ class _MyComplaintsBodyState extends State<_MyComplaintsBody> {
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       padding: const EdgeInsets.only(bottom: 24),
       itemCount: results.length,
-      separatorBuilder: (_, __) => const SizedBox(height: 12),
+      separatorBuilder: (_, _) => const SizedBox(height: 12),
       itemBuilder: (context, index) {
         final complaint = results[index];
         return ResponsiveCenter(
