@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-
 import '../../core/utils/responsive.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/error_state.dart';
@@ -88,7 +87,7 @@ class _CategoriesScaffoldState extends State<_CategoriesScaffold> {
       body = ListView.separated(
         padding: const EdgeInsets.only(top: 16, bottom: 96),
         itemCount: vm.categories.length,
-        separatorBuilder: (_, __) => const SizedBox(height: 12),
+        separatorBuilder: (_, _) => const SizedBox(height: 12),
         itemBuilder: (context, index) {
           final category = vm.categories[index];
           return ResponsiveCenter(
