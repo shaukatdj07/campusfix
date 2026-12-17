@@ -60,8 +60,6 @@ Android and iOS from one Flutter codebase. Backend: Firebase (Authentication, Cl
 
 ## 2. Screenshots
 
-> Replace the files in `docs/screenshots/` with your own screenshots, keeping the same file names. See [the appendix](#23-appendix-taking-the-screenshots) for the full list and a quick way to capture them.
-
 ### Everyone
 
 | Splash | Sign in (Student) | Sign in (Admin / Staff) |
